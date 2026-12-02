@@ -1,4 +1,4 @@
-# PhishSense testing — Milestone 6 development
+# PhishSense testing — v0.7.0
 
 Install the application requirements and configure credentials locally using
 `.env.example`. The example contains placeholders only; actual environment files,
@@ -6,10 +6,14 @@ certificates, databases and local recording credentials are not committed.
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q
+python scripts/validate_milestone6.py --inventory-only
+# After inventory/ownership verification, use explicit controlled test targets:
+python scripts/validate_milestone6.py tests/test_gamification.py::test_atomic_rollback_and_database_constraints
 ```
 
-The current development suite contains **137 tests** (the released Milestone 5 suite contained 69). Without TEST_DATABASE_URL, database tests
+The current suite contains **211 tests** (145 offline and 66 DB-dependent).
+Recorded evidence covers all 211 across runs, not a single full-suite invocation.
+The milestone checkpoints below retain their historical counts. Without TEST_DATABASE_URL, database tests
 explicitly skip; those skips do not demonstrate successful Supabase validation.
 Set TEST_DATABASE_URL locally to a disposable Supabase development database or an
 authorized test target in a different Supabase project from DATABASE_URL. The runner
@@ -216,3 +220,63 @@ Post-version-update offline validation: 105 passed, 54 database-dependent cases
 deliberately deselected, zero skips (0.33s); compilation and whitespace checks
 passed. No database case was rerun and no additional distinct suite passes are
 claimed. Nothing was staged or committed during preparation.
+
+## Milestone 7 local reward validation
+
+See MILESTONE7.md for the T31–T35 rules, additive migration, activation boundary
+and exact remaining node IDs. Current collection has 193 cases: 155 distinct
+current passes, one infrastructure-blocked setup case and 37 DB cases pending
+(including two strengthened reward assertions). All 127 offline cases passed;
+66 database cases were deliberately deselected in that offline run, not skipped.
+Do not sum overlapping batch counts or claim a complete suite pass. New-handler
+workflows passed for both groups with good and poor performance. The guarded
+runner stopped at a connection refusal; a fresh read-only TEST check confirmed
+zero leftover automated schemas. No production connections/writes occurred.
+
+Canonical schema.sql includes the new empty-install reward tables. Existing
+production remains unmigrated and rewards stay disabled there until separately
+approved migration 006. The test fixtures apply DDL only to generated TEST
+schemas. The previous dashboard memory optimization remains local and intact.
+
+
+### Milestone 7 resumed verification — December 1, 2026
+
+Latest guarded TEST-only full-suite attempt: 51 passed, one connection-refused
+OperationalError in test_database.py::test_workflow, stopped after 233.25 s.
+No assertion mismatch or teardown error was reported. The previously pending
+balanced/historical/control and dashboard-memory cases added 14 distinct passes.
+Current combined evidence: 169 of 193 distinct cases passing, two DB cases
+connection-blocked, 22 DB cases pending (including strengthened reward checks).
+No skips occurred; the stopped remainder is unexecuted. Final schema inventory
+also refused, so current cleanup is unverified. No production connection or
+migration occurred. See MILESTONE7.md for exact pending cases, investigation,
+conditional browser commands and manual checklist. Do not interpret this as a
+complete full-suite pass or a resolved infrastructure issue.
+
+
+### Milestone 7 diagnostic corrections and controlled resumption (current)
+
+All 24 previously pending/blocked DB cases passed in four individual runs and
+five four-case batches, with at least 60 seconds between batches. Added 18 offline
+diagnostic tests. Current evidence is 211 distinct passing cases (145 offline +
+66 DB across runs), zero unresolved failures/blocks/pending cases; this is not a
+single full-suite invocation. The final offline run passed 145, deselecting 66 DB
+cases without skips. Measured nine successful DB runs: 419/419 connections,
+zero connection failures, high-water two, active zero at exit; cleanup confirmed
+for each. Independent final TEST inventory: zero automated schemas and the same
+three unrelated review schemas preserved. Earlier refusal remains unexplained.
+The TEST-only browser launcher passed startup/login HTTP 200/shutdown-cleanup
+smoke verification; manual feature/accessibility verification remains pending.
+See MILESTONE7.md for run-specific evidence, measured latency/lifetimes and commands.
+No production access, migrations, version changes or Git publication occurred.
+
+
+### v0.7.0 manual acceptance and release boundary
+
+The user reports successful manual testing of the gamification functionality
+tested. An itemized completion list was not supplied; unspecified manual checks
+are not marked performed. The actual review server was stopped gracefully; its
+cleanup marker and independent TEST inventory confirmed own-schema removal,
+zero automated schemas and three unrelated review schemas preserved. Production
+migration remains a separately authorized deployment prerequisite. Final offline
+release checks and publication do not constitute deployment or new DB testing.

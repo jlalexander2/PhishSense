@@ -11,6 +11,7 @@ from psycopg import sql
 import pytest
 
 import database
+from test_diagnostics import scoped_connection, schema_event
 from validation_support import require_test_target
 
 
@@ -50,21 +51,26 @@ def postgres(monkeypatch):
     original = database.get_db_connection
     namespace = "phishsense_test_" + uuid.uuid4().hex
     def connect():
-        conn = original()
-        conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(namespace)))
-        return conn
+        return scoped_connection(original, namespace)
     # Keep the verified fixture owner connection for its own cleanup; do not
     # depend on a fresh pooler handshake after the test. No retry or fallback.
     with original() as admin:
+        schema_event(namespace, "creation_intent")
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(namespace)))
         admin.commit()
+        schema_event(namespace, "created")
         try:
             with connect() as conn:
                 conn.execute(Path("schema.sql").read_text())
             yield connect
         finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(namespace)))
-            admin.commit()
+            try:
+                admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(namespace)))
+                admin.commit()
+                schema_event(namespace, "drop_committed")
+            except BaseException:
+                schema_event(namespace, "cleanup_failed")
+                raise
 
 
 def test_workflow(postgres, monkeypatch):

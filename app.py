@@ -1,9 +1,10 @@
 import os
 import psycopg
+import gamification
 from database import get_db_connection
 from mistakes import learner_mistakes
 from email_presentation import present_email
-from performance import session_results, learner_history, complete_training_session
+from performance import session_results, learner_history, complete_training_session, dashboard_summary
 from adaptive import (VERSION, PAIR_VERSIONS, balanced_session_scenarios,
                       balanced_plan_safe, evaluate_session, ControlScheduleUnavailable,
                       next_scenario, sequence_enforced, pair_safe)
@@ -152,6 +153,7 @@ def create_training_session(conn):
     )
 
     training_session_id = cursor.fetchone()["session_id"]
+    gamification.enroll_new_session(conn, session["user_id"], training_session_id)
     conn.commit()
 
     session["training_session_id"] = training_session_id
@@ -327,15 +329,17 @@ def dashboard():
 
     conn = get_db_connection()
     try:
-        conn.execute("SET TRANSACTION READ ONLY")
-        history_data = learner_history(conn, session["user_id"])
+        conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        history_data = dashboard_summary(conn, session["user_id"])
+        rewards = gamification.dashboard(conn, session["user_id"])
     finally:
         conn.close()
     return render_template(
         "dashboard.html",
         username=session.get("username", "Learner"),
         history=history_data,
-        latest=history_data["completed_sessions"][-1] if history_data["completed_sessions"] else None,
+        latest=history_data["latest"],
+        rewards=rewards,
     )
 
 
@@ -612,7 +616,7 @@ def training():
             user_answer == scenario["is_phishing"]
         )
 
-        conn.execute(
+        response_cursor = conn.execute(
             """
             INSERT INTO training_responses (
                 session_id,
@@ -624,7 +628,7 @@ def training():
                 response_time,
                 difficulty_at_response
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING response_id
             """,
             (
                 training_session["session_id"],
@@ -638,9 +642,13 @@ def training():
             )
         )
 
+        response_id = response_cursor.fetchone()["response_id"]
+        reward_receipt = gamification.record_response(conn, session["user_id"], response_id)
         updated_ids = evaluate_session(conn, training_session)
         complete = complete_training_session(conn, session["user_id"], training_session["session_id"],
                                   get_training_scenario_ids())
+        completion_reward = gamification.finalize_session(conn, session["user_id"], training_session["session_id"]) if complete else {"bonus": 0, "new_badges": []}
+        reward_session = gamification.session_summary(conn, session["user_id"], training_session["session_id"])
         conn.commit()
         if updated_ids is not None:
             session['training_scenario_ids'] = updated_ids
@@ -661,7 +669,8 @@ def training():
         confidence_level=confidence_level,
         reasoning=reasoning,
         training_session_id=training_session["session_id"],
-        training_complete=complete
+        training_complete=complete,
+        reward_receipt=reward_receipt, reward_session=reward_session, completion_reward=completion_reward
     )
 
 
@@ -702,11 +711,12 @@ def results():
                 ORDER BY completed_at DESC, session_id DESC LIMIT 1""", (session["user_id"],)).fetchone()
             selected_id = latest["session_id"] if latest else session.get("training_session_id")
         summary = session_results(conn, session["user_id"], selected_id) if selected_id else None
+        reward_session = gamification.session_summary(conn, session["user_id"], selected_id) if summary else None
         if raw_id is not None and summary is None:
             abort(404)
     finally:
         conn.close()
-    response = app.make_response(render_template("results.html", result=summary))
+    response = app.make_response(render_template("results.html", result=summary, reward_session=reward_session))
     response.headers["Cache-Control"] = "no-store"
     return response
 

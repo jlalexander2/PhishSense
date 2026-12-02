@@ -28,6 +28,7 @@
 <thead><tr><th scope="col">Email</th><th scope="col">Your answer</th><th scope="col">Expected answer</th><th scope="col">Outcome</th><th scope="col">Confidence</th><th scope="col">Time</th></tr></thead>
 <tbody>{% for r in result.responses %}<tr><td>{{ r.position }}. {{ r.subject }}<details><summary>Your reasoning</summary><p class="reasoning">{{ r.reasoning if r.reasoning else 'No reasoning was recorded.' }}</p></details></td><td>{{ 'Phishing' if r.user_answer else 'Legitimate' }}</td><td>{{ 'Phishing' if r.expected_answer else 'Legitimate' }}</td><td><span class="badge {{ 'incorrect' if not r.is_correct else '' }}">{{ 'Correct' if r.is_correct else 'Incorrect' }}</span></td><td>{{ r.confidence_level }} / 5</td><td>{{ '%.1f s'|format(r.response_time) }}</td></tr>{% endfor %}</tbody>
 </table></div></section>
+{% if reward_session %}{% from "gamification.html" import session_card %}{{ session_card(reward_session) }}{% endif %}
 <div class="actions"><a href="{{ url_for('history') }}">Compare completed sessions</a><form method="POST" action="{{ url_for('start_training') }}"><input type="hidden" name="form_token" value="{{ start_training_token }}"><button type="submit">Start another session</button></form></div>
 {% endif %}
 {% endblock %}

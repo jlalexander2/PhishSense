@@ -205,6 +205,8 @@ def test_results_and_history_templates_offline(monkeypatch,mode):
     monkeypatch.setattr(module,'get_db_connection',lambda:conn)
     summary=None if mode=='empty' else summarize_session(training(1,mode=='completed'),
         [dict(row(1),reasoning='<script>synthetic</script>')])
+    # This isolated template fixture represents a historical, non-reward session.
+    monkeypatch.setattr(module.gamification,'session_summary',lambda *args:None)
     monkeypatch.setattr(module,'session_results',lambda *args:summary)
     monkeypatch.setattr(module,'learner_history',lambda *args:historical_performance([summary] if summary else []))
     client=module.app.test_client()

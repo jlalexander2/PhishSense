@@ -179,6 +179,16 @@
                 flex-direction: column;
             }
         }
+
+        .reward-section { margin: 24px 0; padding: 20px; border: 1px solid #c9d5e3; border-radius: 12px; background: #f8fafc; color: #172638; }
+        .reward-disclaimer { line-height: 1.6; color: #35465c; }
+        .achievement-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
+        .achievement { padding: 16px; border: 2px solid #718096; border-radius: 10px; background: white; }
+        .achievement-earned { border-color: #17624f; }
+        .achievement h3 { margin-top: 0; } .achievement progress { width: 100%; }
+        .reward-table { overflow-x: auto; } .reward-table table { border-collapse: collapse; width: 100%; }
+        .reward-table th,.reward-table td { padding: 10px; border: 1px solid #718096; text-align: left; }
+        a:focus-visible,button:focus-visible,summary:focus-visible { outline: 3px solid #1a56a3; outline-offset: 3px; }
     </style>
 </head>
 <body>
@@ -254,6 +264,9 @@
             </div>
 
         </div>
+
+        {% from "gamification.html" import feedback %}
+        {{ feedback(reward_receipt, reward_session, completion_reward) }}
 
         {% if training_complete %}
         <p>Your ten-email session is complete. <a href="{{ url_for('results',session_id=training_session_id) }}">View Session Results</a></p>

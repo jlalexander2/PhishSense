@@ -44,6 +44,16 @@
         .metric dd { margin: 8px 0 0; font-size: 24px; font-weight: bold; color: #243b53; }
         a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
         @media(max-width:600px) { body { padding: 16px; } .dashboard { padding: 20px; } }
+
+        .reward-section { margin: 24px 0; padding: 20px; border: 1px solid #c9d5e3; border-radius: 12px; background: #f8fafc; color: #172638; }
+        .reward-disclaimer { line-height: 1.6; color: #35465c; }
+        .achievement-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
+        .achievement { padding: 16px; border: 2px solid #718096; border-radius: 10px; background: white; }
+        .achievement-earned { border-color: #17624f; }
+        .achievement h3 { margin-top: 0; } .achievement progress { width: 100%; }
+        .reward-table { overflow-x: auto; } .reward-table table { border-collapse: collapse; width: 100%; }
+        .reward-table th,.reward-table td { padding: 10px; border: 1px solid #718096; text-align: left; }
+        a:focus-visible,button:focus-visible,summary:focus-visible { outline: 3px solid #1a56a3; outline-offset: 3px; }
     </style>
 </head>
 <body>
@@ -66,8 +76,30 @@
             <p><a href="{{ url_for('results', session_id=latest.session_id) }}">Review your latest completed session</a></p>
             {% if history.accuracy_change_points is not none %}<p>Latest versus previous completed session: {{ '%+.1f'|format(history.accuracy_change_points) }} percentage points in accuracy.</p>{% endif %}
             {% else %}<p>No completed sessions yet. Finish a ten-email session to see your performance summary.</p>{% endif %}
-            {% if history.in_progress %}<p>{{ history.in_progress|length }} in-progress session(s); excluded from completed-session statistics.</p>{% endif %}
+            {% if history.in_progress_count %}<p>{{ history.in_progress_count }} in-progress session(s); excluded from completed-session statistics.</p>{% endif %}
             <p>Metrics combine recorded responses from completed training sessions. Difficulty and content may vary. <a href="{{ url_for('history') }}">Review training history</a>.</p>
+        </section>
+
+        {% from "gamification.html" import session_card, disclaimer %}
+        <section class="reward-section" aria-label="Learner points and achievements">
+            <h2>Your training achievements</h2>
+            {% if rewards %}
+            <p>Accumulated points: <strong>{{ rewards.points }}</strong>. Correct classifications earn 100 points; completed sessions earn 250 bonus points.</p>
+            <p>Only reward-enabled training sessions contribute. Earlier training records remain unchanged. New sessions reset the fictional budget; points and earned achievements persist.</p>
+            <div class="achievement-grid">
+            {% for badge in rewards.badges %}
+            <article class="achievement {{ 'achievement-earned' if badge.earned else '' }}" aria-labelledby="badge-{{ badge.code }}">
+                <h3 id="badge-{{ badge.code }}">{{ badge.name }}</h3>
+                <p><strong>{{ 'Earned' if badge.earned else 'Locked' }}</strong>{% if badge.earned_at %} · {{ badge.earned_at.strftime('%b %d, %Y') }} UTC{% endif %}</p>
+                <p>{{ badge.description }}</p>
+                {% if not badge.earned %}<p>Progress: {{ '%g'|format(badge.progress) }} / {{ badge.target }} {{ badge.unit }}.</p><progress value="{{ badge.progress }}" max="{{ badge.target }}" aria-label="{{ badge.name }} progress">{{ badge.progress }} / {{ badge.target }}</progress>{% endif %}
+            </article>
+            {% endfor %}
+            </div>
+            {% if rewards.latest_change is not none %}<p>Latest eligible session accuracy change: {{ '%+.1f'|format(rewards.latest_change) }} percentage points.</p>{% endif %}
+            {% if rewards.current %}<h3>Latest in-progress reward-enabled session</h3>{{ session_card(rewards.current) }}{% else %}<p>No in-progress reward-enabled session. A new training session begins with a fictional $100,000 budget.</p>{{ disclaimer() }}{% endif %}
+            {% if rewards.recent %}<h3>Recent completed session rewards</h3>{{ disclaimer() }}<div class="reward-table"><table><caption>Latest five completed reward-enabled sessions; older earned points and badges remain in your totals.</caption><thead><tr><th scope="col">Session</th><th scope="col">Points earned</th><th scope="col">Fictional loss</th><th scope="col">Final fictional budget</th></tr></thead><tbody>{% for item in rewards.recent %}<tr><td><a href="{{ url_for('results',session_id=item.session_id) }}">Session {{ item.session_id }}</a></td><td>{{ item.points }}</td><td>${{ '{:,}'.format(item.total_loss) }}</td><td>${{ '{:,}'.format(item.budget_remaining) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+            {% else %}<p>Rewards are not enabled for this installation. Existing training and historical records are preserved.</p>{% endif %}
         </section>
 
         <div class="options">

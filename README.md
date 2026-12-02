@@ -1,8 +1,8 @@
 # PhishSense
 
-**Version:** v0.6.0 (Milestone 6 — local build)
+**Version:** v0.7.0 (Milestone 7)
 
-**Status:** Implementation substantially complete — final database regression testing and manual browser verification pending.
+**Status:** Milestone 7 implementation verified with recorded automated evidence and user-reported manual testing of tested functionality. Production gamification activation requires separately authorized migration; unspecified manual checks remain unconfirmed.
 
 **Project Type:** Master's Capstone — Cybersecurity Awareness Training
 
@@ -18,9 +18,9 @@ The long-term objective is to evaluate whether adaptive phishing-awareness train
 
 ## Current Development Version
 
-**PhishSense v0.6.0 (Milestone 6 — local build)**
+**PhishSense v0.7.0 (Milestone 7)**
 
-This local build adds dashboard progress summaries, authentication/input and content-safety protections, realistic inert email presentation, opaque scenario references, and balanced new-session selection. Existing results/history, scoring and older training protocols are preserved. Final database regression testing and manual browser verification remain pending.
+This release adds eight persistent achievements, cumulative points and a fictional Evercrest financial simulation, with dashboard/feedback/results integration. It preserves adaptive/control rules, historical sessions, security protections and the measured dashboard memory optimization. Automated evidence covers 211 distinct cases across recorded runs; the user reports successful manual testing of the functionality tested. See [Milestone 7](MILESTONE7.md) for precise scope and limitations.
 
 Implemented features include:
 
@@ -45,7 +45,7 @@ Implemented features include:
 - Learner-owned results, written reasoning review, and completed-session history
 - Atomic ten-response completion and protected next-session starts
 
-Researcher dashboards, exports, additional research administration, gamification, and formal assessments remain future work.
+Researcher dashboards, exports, additional research administration and formal assessments remain future work. Milestone 7 gamification is implemented with a separate production migration prerequisite.
 
 ## Evercrest Group: Simulated Training Environment
 
@@ -57,17 +57,13 @@ The inbox displays email senders, subject lines, and review statuses. Learners c
 
 The interface also displays a progress bar showing how many emails have been reviewed during the current training session.
 
-Evercrest Group will eventually support the application's gamification features.
-
-Planned gamification concepts include:
-
-- A simulated company security budget
-- Points awarded for appropriate security decisions
-- Progression through security-awareness achievements
-- Performance-based recognition
-- A company-protection theme that connects training decisions to simulated organizational outcomes
-
-These features are not yet implemented.
+Evercrest Group now supports eight learner achievements, 100 points per correct
+classification, a 250-point completion bonus and a fictional $100,000 session
+budget. Missed phishing costs $10,000 and false alarms $2,500 in simulated funds.
+There are no real monetary consequences or actual cybersecurity loss estimates.
+Both research groups receive identical rewards; only newly enrolled reward-enabled
+sessions count, with no historical backfill. Existing installations require the
+separately authorized migration described below before rewards are enabled.
 
 ## Technologies
 
@@ -349,7 +345,9 @@ The repository includes the following components:
 | `mistakes.py` | Read-only recurring-mistake summaries |
 | `performance.py` | Session metrics, completion, and learner history |
 | `validation_support.py` | Fail-closed separation of test and production projects |
-| `scripts/validate_milestone5.py` | Credential-safe complete-suite validation |
+| `scripts/validate_milestone6.py` | Guarded TEST-only validation, private diagnostics and cleanup inventories |
+| `gamification.py` | Versioned reward rules and transactional ledgers |
+| `test_diagnostics.py` | TEST-only connection metrics and owned-schema manifests |
 | `database.py` | Verified-TLS PostgreSQL connections |
 | `schema.sql` | PostgreSQL database schema |
 | `import_scenarios.py` | Imports approved training scenarios |
@@ -511,7 +509,7 @@ synchronized back to SQLite.
 
 Initial SQLite response recording has also been verified.
 
-The current development Supabase suite contains 137 tests; the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
+The current suite contains 211 tests, with passing evidence across recorded runs (145 offline and 66 DB-dependent); the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
 
 ## Planned Development
 
@@ -524,7 +522,7 @@ Future milestones will focus on:
 5. Adding pre-training and post-training assessments.
 6. Extending learner performance visualization.
 7. Developing approved researcher analytics and exports.
-8. Adding Evercrest Group gamification features.
+8. Piloting the implemented gamification under approved research conditions.
 9. Expanding application testing.
 10. Preparing the application for approved research participation.
 
@@ -534,7 +532,7 @@ PhishSense remains an early-stage prototype.
 
 The following features are not yet complete:
 
-- Gamification and company-budget tracking
+- Production activation of gamification (separately authorized migration required)
 - Researcher dashboards and exports
 - Pre-test and post-test workflows
 - Formal research-group assignment
@@ -552,17 +550,17 @@ The current prototype demonstrates the core training experience and establishes 
 | v0.3.0 | Milestone 3 | Simulated inbox, classification, feedback, and response tracking |
 | v0.4.0 | Milestone 4 | Supabase migration, adaptive/control workflows, matched pairs, and recurring-mistake tracking |
 | v0.5.0 | Milestone 5 | Performance analytics, atomic session completion, learner results, and training history |
-| v0.6.0 (local) | Milestone 6 | Security and workflow verification, realistic email presentation and balanced selection; final validation pending |
+| v0.6.0 | Milestone 6 | Security and workflow verification, realistic email presentation and balanced selection; original validation checkpoint retained in historical notes |
+| v0.7.0 | Milestone 7 | Achievements, points, fictional company budget, dashboard memory optimization and guarded testing diagnostics |
 
 ## Project Status
 
-**Current Local Version: v0.6.0 (Milestone 6)**
+**Current Version: v0.7.0 (Milestone 7)**
 
-Local build metadata is recorded in [VERSION](VERSION). See the
-[v0.6.0 build notes](releases/v0.6.0.md) and
-[Milestone 6 handoff](MILESTONE6_HANDOFF.md) for pending verification.
-No v0.6.0 tag or published release has been created. The latest published version
-remains [v0.5.0](releases/v0.5.0.md).
+Release metadata is recorded in [VERSION](VERSION). See [v0.7.0 notes](releases/v0.7.0.md),
+[CHANGELOG](CHANGELOG.md), [Milestone 7](MILESTONE7.md), and [testing evidence](TESTING.md).
+Historical milestone documents preserve the evidence available at those checkpoints.
+A Git tag identifies source code; it does not apply migrations or deploy the app.
 
 PhishSense is under active development as part of a master's capstone project.
 
@@ -594,9 +592,43 @@ and must not be used as participant training pages.
 The former v3 control plan's 9/1 imbalance is documented historically. Approved
 `rules-v4-balanced-selection` now applies 5P/5L balance to new sessions only,
 preserving older plans, thresholds, control difficulties and pair exclusions.
-See [BALANCED_SELECTION.md](BALANCED_SELECTION.md). Expandable attachment
-inspection is planned for Milestone 7; Milestone 6 keeps static, inert tiles.
+See [BALANCED_SELECTION.md](BALANCED_SELECTION.md). Attachments remain static and
+inert; expandable inspection is deferred and not part of this release.
 
-Current evidence is **126 distinct passing cases out of 159**, one connection-
-blocked case and 32 database cases not rerun, with zero reported assertion failures
-and zero skips. This local version label does not establish full validation.
+## Milestone 7 verification and deployment boundary
+
+Eight achievements, points, the fictional company budget and learner-facing
+reward summaries use `gamification-v1`, independently of adaptive protocol
+`rules-v4-balanced-selection`. Earlier sessions are not backfilled or enrolled
+on resume. Both groups retain the approved ten-email workflows and matched-pair
+exclusions. No research-administration or Milestone 8 features are introduced.
+
+Evidence: **211 distinct passing automated cases: 145 offline and 66 database
+cases across recorded runs**, not one comprehensive invocation. The 24 previously
+pending/blocked DB cases passed in controlled runs. Nine successful runs measured
+419 successful connections, no failed connection establishments, high-water two
+and zero active clients at exit. Cleanup was verified; unrelated review schemas
+were preserved. Earlier intermittent refusals remain unexplained.
+
+The user reports successful manual browser testing of the gamification features
+tested, without an itemized checklist. Unspecified accessibility, boundary and
+cross-group observations remain unconfirmed; see MILESTONE7.md. The reviewed
+browser environment has been stopped and its own temporary schema removed.
+
+**Production prerequisite — not authorized or performed:** existing deployments
+need explicit authorization and a controlled application of
+[migrations/006_gamification.sql](migrations/006_gamification.sql), including backup,
+role/policy review and post-migration verification. Do not reapply full schema.sql
+to an existing database. The app does not auto-migrate; without reward tables it
+continues existing training with rewards disabled. No production data was changed.
+
+## Memory performance evidence
+
+The dashboard optimization avoids full training-history materialization and uses
+bounded streaming for response times while preserving existing metric semantics.
+The historical v0.6.0 synthetic comparison measured a 96.1% reduction in the
+incremental dashboard Python allocation peak, **not total process memory**.
+No retained-memory/RSS improvement or memory leak fix was established. These
+measurements were not rerun for v0.7.0. See [the performance report](PERFORMANCE_TESTING_MEMORY.md)
+and [reviewed figures](IEEE_Performance_Figures/). Profiling tools remain TEST-only;
+private diagnostics, raw profiles and account credentials are excluded.
