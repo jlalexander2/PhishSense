@@ -1,4 +1,4 @@
-# PhishSense testing — v0.7.0
+# PhishSense testing — v0.8.0
 
 Install the application requirements and configure credentials locally using
 `.env.example`. The example contains placeholders only; actual environment files,
@@ -11,8 +11,8 @@ python scripts/validate_milestone6.py --inventory-only
 python scripts/validate_milestone6.py tests/test_gamification.py::test_atomic_rollback_and_database_constraints
 ```
 
-The current suite contains **211 tests** (145 offline and 66 DB-dependent).
-Recorded evidence covers all 211 across runs, not a single full-suite invocation.
+The current suite contains **237 tests** (160 offline and 77 DB-dependent).
+Recorded evidence covers all 237 across runs, not a single full-suite invocation.
 The milestone checkpoints below retain their historical counts. Without TEST_DATABASE_URL, database tests
 explicitly skip; those skips do not demonstrate successful Supabase validation.
 Set TEST_DATABASE_URL locally to a disposable Supabase development database or an
@@ -280,3 +280,32 @@ cleanup marker and independent TEST inventory confirmed own-schema removal,
 zero automated schemas and three unrelated review schemas preserved. Production
 migration remains a separately authorized deployment prerequisite. Final offline
 release checks and publication do not constitute deployment or new DB testing.
+
+
+### Unreleased Milestone 8 validation — December 6, 2026
+
+237 distinct cases passed across recorded runs: 160 offline and 77 guarded TEST
+DB cases; zero failures, skips or unexecuted DB nodes. This is not a single
+monolithic invocation. The full existing DB regression, simultaneous capacity
+races, duplicate/rollback/isolation, multiple enrolled sessions and populated
+v0.7.0-to-007 migration integrity passed. 1,807 native connections and closures
+were measured without connection failures; cleanup independently confirmed all
+77 pytest schemas absent, the CLI smoke schema removed, and three unrelated
+review schemas preserved. Manual acceptance remains pending. Old intermittent
+refusal cause remains unresolved. See MILESTONE8.md for scope, limitations,
+private evidence references and safe review commands. No production access or
+migration, Git publication, version change or new memory profiling occurred.
+
+
+### v0.8.0 release acceptance
+
+The user confirmed successful Milestone 8 manual acceptance and screencast
+completion. Detailed item-level observations were not supplied; no unchecked
+manual item is independently certified. The actual port-5010 review server was
+stopped gracefully, its owned schema removed, and a separate guarded read-only
+TEST inventory confirmed zero automated schemas and preserved three unrelated
+review schemas. Production 006/007 migrations were not run. The release retains
+237 distinct passing cases across controlled runs (160 offline / 77 DB), zero
+failures/skips, 1,807 successful measured connections/closures, and the unresolved
+earlier refusal root cause. Final release checks run offline only; no new full
+DB regression or memory-profile measurement is claimed. See MILESTONE8.md.

@@ -1,6 +1,7 @@
 import os
 import psycopg
 import gamification
+import participants
 from database import get_db_connection
 from mistakes import learner_mistakes
 from email_presentation import present_email
@@ -139,17 +140,25 @@ def create_training_session(conn):
     if len(scenario_ids) != SESSION_EMAIL_LIMIT or not pair_safe(conn, scenario_ids):
         raise ControlScheduleUnavailable()
 
+    enrollment = participants.enrollment_for_user(conn, session['user_id'])
+    if enrollment and enrollment['study_group'] != learner['study_group']:
+        raise ValueError('Research enrollment does not match the assigned group.')
+    participant_column = ', participant_id' if enrollment else ''
+    participant_value = ', %s' if enrollment else ''
+    parameters = (VERSION, Jsonb(scenario_ids))
+    if enrollment:parameters += (enrollment['participant_id'],)
+    parameters += (session['user_id'],)
     cursor = conn.execute(
-        """
+        f"""
         INSERT INTO training_sessions (
             user_id,
             session_type,
-            current_difficulty, study_group, algorithm_version, scenario_ids
+            current_difficulty, study_group, algorithm_version, scenario_ids{participant_column}
         )
-        SELECT user_id, 'training', 'intermediate', study_group, %s, %s
+        SELECT user_id, 'training', 'intermediate', study_group, %s, %s{participant_value}
         FROM users WHERE user_id=%s RETURNING session_id
         """,
-        (VERSION, Jsonb(scenario_ids), session["user_id"])
+        parameters
     )
 
     training_session_id = cursor.fetchone()["session_id"]

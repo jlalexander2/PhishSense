@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import tempfile
 import time
+import threading
+from functools import wraps
 from datetime import datetime, timezone
 
 CURRENT = None
@@ -23,8 +25,16 @@ def state(conn):
     except Exception: return 'UNKNOWN'
 
 
+def synchronized(method):
+    @wraps(method)
+    def call(self,*args,**kwargs):
+        with self.lock:return method(self,*args,**kwargs)
+    return call
+
+
 class Recorder:
     def __init__(self, directory=None):
+        self.lock=threading.RLock()
         self.directory=Path(directory or tempfile.mkdtemp(prefix='phishsense-db-run-'))
         self.directory.mkdir(mode=0o700,parents=True,exist_ok=True)
         self.directory.chmod(0o700)
@@ -36,12 +46,14 @@ class Recorder:
         os.close(fd)
         self.save()
 
+    @synchronized
     def event(self,kind,**values):
         with self.events.open('a') as f:
             f.write(json.dumps(dict(timestamp=datetime.now(timezone.utc).isoformat(),
                 monotonic=time.monotonic(),event=kind,phase=self.phase,node=self.node,
                 active=self.active,high_water=self.high_water,**values))+'\n')
 
+    @synchronized
     def save(self):
         destination=self.directory/'manifest.json'; temporary=self.directory/'manifest.tmp'
         data=dict(cleanup=self.cleanup,schemas=self.schemas,attempts=self.attempts,
@@ -51,23 +63,29 @@ class Recorder:
         with os.fdopen(fd,'w') as f:json.dump(data,f,indent=2)
         os.replace(str(temporary),str(destination))
 
+    @synchronized
     def schema(self,name,status):
         if not re.fullmatch(r'phishsense_test_[0-9a-f]{32}',name):
             raise ValueError('Only owned generated test names may be recorded')
         self.schemas[name]=status; self.save()
 
     def connect(self,original,*args,**kwargs):
-        self.attempts+=1; ident=self.attempts; started=time.monotonic()
-        self.event('attempt',attempt=ident); self.save()
+        with self.lock:
+            self.attempts+=1; ident=self.attempts; started=time.monotonic()
+            self.event('attempt',attempt=ident); self.save()
+        # Never serialize native network connections: concurrency tests must race.
         try:conn=original(*args,**kwargs)
         except BaseException as error:
-            self.failures+=1; detail=safe(error)
-            self.refused |= 'connection refused' in detail['categories']
-            self.event('connect_failed',attempt=ident,latency=time.monotonic()-started,**detail)
-            self.save(); raise
-        self.successes+=1;self.active+=1;self.high_water=max(self.high_water,self.active)
-        self.event('connected',attempt=ident,latency=time.monotonic()-started,transaction=state(conn))
-        self.save()
+            with self.lock:
+                self.failures+=1; detail=safe(error)
+                self.refused |= 'connection refused' in detail['categories']
+                self.event('connect_failed',attempt=ident,latency=time.monotonic()-started,**detail)
+                self.save()
+            raise
+        with self.lock:
+            self.successes+=1;self.active+=1;self.high_water=max(self.high_water,self.active)
+            self.event('connected',attempt=ident,latency=time.monotonic()-started,transaction=state(conn))
+            self.save()
         return TrackedConnection(conn,self,ident,time.monotonic())
 
 
@@ -78,11 +96,12 @@ class TrackedConnection:
     def __getattr__(self,name):return getattr(self._conn,name)
     def __enter__(self):self._conn.__enter__();return self
     def _closed(self,transaction):
-        if self._recorded or not self._conn.closed:return
-        self._recorded=True;self._recorder.active-=1
-        self._recorder.event('closed',attempt=self._ident,lifetime=time.monotonic()-self._started,
-                             transaction=transaction)
-        self._recorder.save()
+        with self._recorder.lock:
+            if self._recorded or not self._conn.closed:return
+            self._recorded=True;self._recorder.active-=1
+            self._recorder.event('closed',attempt=self._ident,lifetime=time.monotonic()-self._started,
+                                 transaction=transaction)
+            self._recorder.save()
     def close(self):
         before=state(self._conn)
         try:return self._conn.close()

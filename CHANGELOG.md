@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.8.0 — Milestone 8
+
+- Opaque pseudonymous participant usernames and researcher-controlled CLI enrollment.
+- Explicit experimental/control assignment with 15 slots each, concurrent capacity
+  protection, immutable identity and session/response linkage without backfill.
+- CLI state/credential hardening and thread-safe private TEST diagnostics.
+- 237 distinct automated passes across runs (160 offline / 77 DB), including
+  existing regression, concurrency, isolation, rollback and populated migration
+  integrity. User confirmed successful manual acceptance and screencast completion.
+- Review server shutdown and owned-schema cleanup independently verified.
+- Earlier connection-refusal root cause remains unresolved; 1,807 successful
+  measured native connections/closures retained as evidence, not a claimed fix.
+- Production migrations 006/007 and production enrollment remain separate,
+  unauthorized deployment work. No Milestone 9 functionality is introduced.
+
 ## v0.7.0 — Milestone 7
 
 - Eight persistent learner achievements; 100 points per correct answer and 250

@@ -156,3 +156,21 @@ def test_nested_runner_restores_outer_fixture_recorder(monkeypatch,tmp_path):
     monkeypatch.setattr(module,'inventory',lambda:(set(),0))
     monkeypatch.setattr(module.pytest,'main',lambda *a,**kw:0)
     assert module.main()==0 and d.CURRENT is outer
+
+
+def test_concurrent_instrumentation_preserves_native_overlap_and_manifest(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    r=d.Recorder(tmp_path/'run');barrier=Barrier(2)
+    def native():
+        barrier.wait(timeout=5)  # Fails if instrumentation serializes native connect.
+        return connection()
+    def worker():
+        with r.connect(native):pass
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        list(executor.map(lambda _:worker(),range(2)))
+    value=json.loads((r.directory/'manifest.json').read_text())
+    assert value['attempts']==value['successes']==2
+    assert value['active']==value['failures']==0
+    events=[json.loads(line) for line in r.events.read_text().splitlines()]
+    assert len([x for x in events if x['event']=='closed'])==2

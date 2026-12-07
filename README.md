@@ -1,8 +1,8 @@
 # PhishSense
 
-**Version:** v0.7.0 (Milestone 7)
+**Version:** v0.8.0 (Milestone 8)
 
-**Status:** Milestone 7 implementation verified with recorded automated evidence and user-reported manual testing of tested functionality. Production gamification activation requires separately authorized migration; unspecified manual checks remain unconfirmed.
+**Status:** Milestone 8 implemented and validated locally; manual acceptance and screencast completion confirmed by the user. Production migrations/enrollment remain separately authorized deployment work.
 
 **Project Type:** Master's Capstone — Cybersecurity Awareness Training
 
@@ -18,9 +18,16 @@ The long-term objective is to evaluate whether adaptive phishing-awareness train
 
 ## Current Development Version
 
-**PhishSense v0.7.0 (Milestone 7)**
+**PhishSense v0.8.0 (Milestone 8)**
 
-This release adds eight persistent achievements, cumulative points and a fictional Evercrest financial simulation, with dashboard/feedback/results integration. It preserves adaptive/control rules, historical sessions, security protections and the measured dashboard memory optimization. Automated evidence covers 211 distinct cases across recorded runs; the user reports successful manual testing of the functionality tested. See [Milestone 7](MILESTONE7.md) for precise scope and limitations.
+This release adds pseudonymous participant usernames, researcher-controlled
+command-line enrollment, explicit experimental/control assignment with 15 slots
+per group, immutable enrollment identity and participant-linked training records.
+Adaptive/control behavior, balanced selection, historical data, gamification and
+the dashboard memory optimization are preserved. Verification covers 237 distinct
+passing cases across controlled runs; manual acceptance and the Milestone 8
+screencast were completed successfully according to the user.
+See [Milestone 8](MILESTONE8.md) for scope, evidence and limitations.
 
 Implemented features include:
 
@@ -45,7 +52,7 @@ Implemented features include:
 - Learner-owned results, written reasoning review, and completed-session history
 - Atomic ten-response completion and protected next-session starts
 
-Researcher dashboards, exports, additional research administration and formal assessments remain future work. Milestone 7 gamification is implemented with a separate production migration prerequisite.
+Pseudonymous enrollment and explicit group assignment are implemented in the restricted TEST-only researcher CLI. Researcher dashboards, exports, additional research administration and formal assessments remain future work. Production gamification/enrollment activation requires separate authorization.
 
 ## Evercrest Group: Simulated Training Environment
 
@@ -245,9 +252,9 @@ session completion, learner results and training history. The full Supabase suit
 passes 69 tests with zero failures and zero skips. See [MILESTONE5.md](MILESTONE5.md).
 Researcher dashboards, exports and research administration remain future work.
 
-## Milestone 6 development — Security and Functional Verification
+## Historical Milestone 6 checkpoint — Security and Functional Verification
 
-**Status: Implementation substantially complete — final database regression testing and manual browser verification pending.**
+**Historical checkpoint:** this section records the original Milestone 6 status; current verification is documented in [MILESTONE8.md](MILESTONE8.md).
 
 Feature development is stopped. See [MILESTONE6_HANDOFF.md](MILESTONE6_HANDOFF.md)
 for the final checklist, exact test status and safe verification resume point.
@@ -261,7 +268,7 @@ baseline items, then 3 phishing / 2 legitimate, preserving control difficulties
 and the experimental evaluator. Older sessions retain their protocol and plans.
 See [BALANCED_SELECTION.md](BALANCED_SELECTION.md) and
 [MILESTONE6_STATUS.md](MILESTONE6_STATUS.md) for current validation and limitations.
-The published release remains v0.5.0 pending a separately approved release.
+At that checkpoint the published release was v0.5.0; current source version is v0.8.0.
 The [email realism refinement](SCENARIO_REALISM.md) adds inert link inspection and
 attachment presentation; 27 proposed corpus revisions remain separate drafts
 pending review, with no production import. Revision 2 can be inspected in the
@@ -347,6 +354,8 @@ The repository includes the following components:
 | `validation_support.py` | Fail-closed separation of test and production projects |
 | `scripts/validate_milestone6.py` | Guarded TEST-only validation, private diagnostics and cleanup inventories |
 | `gamification.py` | Versioned reward rules and transactional ledgers |
+| `participants.py` | Pseudonyms, capacity enforcement and enrollment service |
+| `scripts/manage_participants.py` | Owned TEST review preparation, enrollment, serving and cleanup |
 | `test_diagnostics.py` | TEST-only connection metrics and owned-schema manifests |
 | `database.py` | Verified-TLS PostgreSQL connections |
 | `schema.sql` | PostgreSQL database schema |
@@ -509,7 +518,7 @@ synchronized back to SQLite.
 
 Initial SQLite response recording has also been verified.
 
-The current suite contains 211 tests, with passing evidence across recorded runs (145 offline and 66 DB-dependent); the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
+The current suite contains 237 tests, with passing evidence across recorded runs (160 offline and 77 DB-dependent); the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
 
 ## Planned Development
 
@@ -518,7 +527,7 @@ Future milestones will focus on:
 1. Improving the realism and complexity of simulated email scenarios.
 2. Introducing safe, realistic-looking links and attachment representations.
 3. Expanding and piloting the approved scenario pool.
-4. Preparing approved participant enrollment and research administration.
+4. Preparing authorized live recruitment/deployment and further research administration.
 5. Adding pre-training and post-training assessments.
 6. Extending learner performance visualization.
 7. Developing approved researcher analytics and exports.
@@ -535,7 +544,7 @@ The following features are not yet complete:
 - Production activation of gamification (separately authorized migration required)
 - Researcher dashboards and exports
 - Pre-test and post-test workflows
-- Formal research-group assignment
+- Production activation of participant enrollment and recruitment-registry procedures
 - Complete research evaluation
 - Production deployment and security hardening
 
@@ -552,13 +561,14 @@ The current prototype demonstrates the core training experience and establishes 
 | v0.5.0 | Milestone 5 | Performance analytics, atomic session completion, learner results, and training history |
 | v0.6.0 | Milestone 6 | Security and workflow verification, realistic email presentation and balanced selection; original validation checkpoint retained in historical notes |
 | v0.7.0 | Milestone 7 | Achievements, points, fictional company budget, dashboard memory optimization and guarded testing diagnostics |
+| v0.8.0 | Milestone 8 | Pseudonymous participant enrollment, explicit 15/15 assignment, identity protection and data linkage |
 
 ## Project Status
 
-**Current Version: v0.7.0 (Milestone 7)**
+**Current Version: v0.8.0 (Milestone 8)**
 
-Release metadata is recorded in [VERSION](VERSION). See [v0.7.0 notes](releases/v0.7.0.md),
-[CHANGELOG](CHANGELOG.md), [Milestone 7](MILESTONE7.md), and [testing evidence](TESTING.md).
+Release metadata is recorded in [VERSION](VERSION). See [v0.8.0 notes](releases/v0.8.0.md),
+[CHANGELOG](CHANGELOG.md), [Milestone 8](MILESTONE8.md), and [testing evidence](TESTING.md).
 Historical milestone documents preserve the evidence available at those checkpoints.
 A Git tag identifies source code; it does not apply migrations or deploy the app.
 
@@ -595,13 +605,13 @@ preserving older plans, thresholds, control difficulties and pair exclusions.
 See [BALANCED_SELECTION.md](BALANCED_SELECTION.md). Attachments remain static and
 inert; expandable inspection is deferred and not part of this release.
 
-## Milestone 7 verification and deployment boundary
+## Historical Milestone 7 verification and deployment boundary
 
 Eight achievements, points, the fictional company budget and learner-facing
 reward summaries use `gamification-v1`, independently of adaptive protocol
 `rules-v4-balanced-selection`. Earlier sessions are not backfilled or enrolled
 on resume. Both groups retain the approved ten-email workflows and matched-pair
-exclusions. No research-administration or Milestone 8 features are introduced.
+exclusions. That v0.7.0 scope did not introduce Milestone 8 enrollment features.
 
 Evidence: **211 distinct passing automated cases: 145 offline and 66 database
 cases across recorded runs**, not one comprehensive invocation. The 24 previously
@@ -629,6 +639,42 @@ bounded streaming for response times while preserving existing metric semantics.
 The historical v0.6.0 synthetic comparison measured a 96.1% reduction in the
 incremental dashboard Python allocation peak, **not total process memory**.
 No retained-memory/RSS improvement or memory leak fix was established. These
-measurements were not rerun for v0.7.0. See [the performance report](PERFORMANCE_TESTING_MEMORY.md)
+historical measurements were not rerun for v0.7.0 or v0.8.0. See [the performance report](PERFORMANCE_TESTING_MEMORY.md)
 and [reviewed figures](IEEE_Performance_Figures/). Profiling tools remain TEST-only;
 private diagnostics, raw profiles and account credentials are excluded.
+
+
+## Milestone 8 — Participant management and assignment
+
+- Unique opaque P- usernames do not encode personal identity, group or performance.
+- Authorized local researcher CLI creates new pseudonymous accounts and explicitly
+  chooses experimental or control, with 15 enrollment slots in each condition.
+- Database uniqueness, transaction locking and immutable identity constraints
+  protect assignments; simultaneous last-slot attempts admit only one account.
+- New training sessions reference the enrollment; responses, metrics and rewards
+  retain existing session linkage. No existing account/history is backfilled.
+- No learner enrollment/group-edit route, researcher reporting dashboard, export,
+  assessment or Milestone 9 implementation is included.
+
+Validation: **237 distinct tests passed across controlled runs: 160 offline and
+77 database cases**, zero failures/skips. Tests include genuine concurrent
+capacity races, duplicate/rollback handling, two-session identity/isolation,
+old-account compatibility, complete adaptive/control regression, and migration
+007 over populated synthetic v0.7.0 records. This is not one monolithic invocation.
+1,807 successful native connections/closures were measured; no refusal occurred
+in that window. Earlier intermittent refusals remain unexplained.
+
+The user confirmed successful manual acceptance and screencast completion.
+Individual manual observations/screenshots were not supplied, so detailed
+checkboxes are not independently certified. The review server was stopped and
+its own TEST schema removed; a separate inventory confirmed cleanup and retained
+three unrelated review schemas. Private files and participant records are excluded.
+
+**Production prerequisite:** migrations 006 and 007 have not been applied to
+production. Their execution requires separate explicit authorization and backup,
+role/policy, rollback and deployment review. Never run full schema.sql over an
+existing database. The researcher CLI remains TEST-only; production enrollment
+requires separate approved deployment support. A Git source release does not
+activate production features. Researchers must issue one account per recruited
+person; pseudonyms cannot identify duplicate human recruitment. See MILESTONE8.md
+for commands, trust boundaries, retention/reassignment limitations and evidence.
