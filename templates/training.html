@@ -294,42 +294,24 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='mail.css') }}">
 </head>
 
-<body>
-
-    <header>
-        <h1>PhishSense</h1>
-        <a href="{{ url_for('inbox') }}">Return to Inbox</a>
-    </header>
-
-    <main>
-
-        <div class="company-label">
-            Evercrest Group | Security Awareness Training
-        </div>
-
-        <h2 class="page-title">
-            Email Review
-        </h2>
-
-        <p class="page-description">
-            Review the email below and determine whether it is phishing
-            or legitimate.
-        </p>
-
-        {% if scenario %}
+<body class="ps-mail">{% from "ui_icons.html" import icon %}{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1" class="mail-workspace">{% include 'mail_sidebar.html' %}
+<div class="mail-main"><div class="mail-toolbar"><div><span class="company-label">Evercrest Group</span><h1 class="page-title">Email Review</h1></div><a class="mail-back" href="{{ url_for('inbox') }}">← Return to Inbox</a></div>
+<div class="mail-reading-layout">{% if scenario %}<aside class="mail-selected-list" aria-label="Selected message"><h2>Current message</h2><div class="mail-selected-message" aria-current="true"><span class="mail-selected-label">Selected email</span><strong>{{ scenario['sender_name'] }}</strong><span>{{ scenario['subject'] }}</span></div><p class="mail-note">Return to the inbox to view the session message list.</p></aside>{% endif %}
+<div class="mail-reading-pane">        {% if scenario %}
             {% set email_view = present_email(scenario) %}
             {% from "email_content.html" import content %}
-            <p class="inspection-help">Inspect a link's destination by hovering or selecting its text (Enter on a keyboard). Link inspection includes the destination and any available application request details. Links do not navigate. Select an attachment (Enter or Space on a keyboard) to inspect its filename and any supplied preview text. No file opens or downloads.</p>
-            {% if email_view.context %}<aside class="email-context"><h3>Workplace context</h3><p>{{ email_view.context }}</p></aside>{% endif %}
             <div class="email-card">
 
                 <div class="email-header">
 
-                    <div class="email-subject">
+                    <h2 class="email-subject">
                         {{ scenario["subject"] }}
-                    </div>
+                    </h2>
 
                     <div class="email-detail">
                         <strong>From:</strong>
@@ -344,14 +326,13 @@
                         You
                     </div>
 
-                    <div class="email-detail">
-                        <strong>Subject:</strong>
-                        {{ scenario["subject"] }}
-                    </div>
+
 
                 </div>
 
-                <div class="email-body">{{ content(email_view) }}</div>
+                <div class="mail-inspection-support">            <aside class="mail-inspection-note" aria-labelledby="inspection-heading"><div class="mail-inspection-note-title">{{ icon("info") }}<h3 id="inspection-heading">Safe inspection tools</h3></div><p class="inspection-help">Inspect a link's destination by hovering or selecting its text (Enter on a keyboard). Link inspection includes the destination and any available application request details. Links do not navigate. Select an attachment (Enter or Space on a keyboard) to inspect its filename and any supplied preview text. No file opens or downloads.</p></aside>
+            {% if email_view.context %}<aside class="email-context"><h3>Workplace context</h3><p>{{ email_view.context }}</p></aside>{% endif %}
+</div><div class="email-body">{{ content(email_view) }}</div>
 
             </div>
 
@@ -373,7 +354,7 @@
                     value="{{ item_ref }}"
                 >
 
-                <h3>How would you classify this email?</h3>
+                <div class="mail-decision-heading"><span class="mail-section-label">Your decision</span><h2>How would you classify this email?</h2><p>Use the message and available workplace evidence to explain your choice.</p></div>
 
                 <div class="answer-options">
 
@@ -492,7 +473,4 @@
 
         {% endif %}
 
-    </main>
-
-</body>
-</html>
+</div></div></div></main></body></html>

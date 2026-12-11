@@ -30,6 +30,8 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--port',type=int,default=5012)
     parser.add_argument('--axe-script',type=Path)
+    parser.add_argument('--registration-check',action='store_true')
+    parser.add_argument('--resume-check',action='store_true')
     args=parser.parse_args()
     if not 1024<=args.port<=65535:raise ValueError('Unprivileged loopback port required')
     with socket.socket() as probe:probe.bind(('127.0.0.1',args.port))
@@ -107,6 +109,8 @@ def main():
                 recorder.phase='browser'
                 worker_args=[str(args.browser_python),str(ROOT/'scripts/milestone9_browser_worker.py'),'--fixture',str(fixture_path),'--output',str(args.output/'browser'),'--port',str(args.port)]
                 if args.axe_script is not None:worker_args.extend(['--axe-script',str(args.axe_script)])
+                if args.registration_check:worker_args.append('--registration-check')
+                if args.resume_check:worker_args.append('--resume-check')
                 worker=subprocess.run(worker_args,cwd=ROOT,env=original_env)
                 if worker.returncode:raise RuntimeError('Browser assertions failed; inspect private browser report')
                 recorder.phase='database_verification'
@@ -121,6 +125,8 @@ def main():
                     assert pair_safe(owner,training['scenario_ids']) and balanced_plan_safe(owner,training['scenario_ids'])
                     result=session_results(owner,training['user_id'],training['session_id'])
                     assert result['response_count']==10 and result['accuracy_percent']==(100 if group=='experimental' else 0)
+                    if args.resume_check:
+                        assert owner.execute('SELECT count(*) AS n FROM training_sessions WHERE user_id=%s',(training['user_id'],)).fetchone()['n']==1
                     assert result['average_confidence']==4 and all(r['confidence_level']==4 and r['response_time']>=0 and r['reasoning']=='Synthetic Milestone 9 browser reasoning.' for r in result['responses'])
                     expected_levels=('intermediate',)*5+('advanced',)*5 if group=='experimental' else CONTROL_SCHEDULE
                     assert tuple(r['difficulty_at_response'] for r in result['responses'])==expected_levels
@@ -132,6 +138,11 @@ def main():
                     assert game['points']==(1250 if group=='experimental' else 250)
                     assert game['budget_remaining']==(100000 if group=='experimental' else 37500)
                     report['checks'].append(group+': identity, ten responses, correct difficulty/order/balance/pairs, stored reasoning/confidence/time, metrics equivalence and rewards verified')
+                if args.registration_check:
+                    public=owner.execute("SELECT u.study_group,rp.participant_id FROM users u LEFT JOIN research_participants rp USING(user_id) WHERE u.username LIKE 'UIReview-%'").fetchall()
+                    assert len(public)==1 and public[0]['study_group']=='unassigned' and public[0]['participant_id'] is None
+                    assert owner.execute('SELECT count(*) AS n FROM research_participants').fetchone()['n']==2
+                    report['checks'].append('Public registration remains unassigned and does not enroll a research participant; existing two research enrollments preserved.')
                 owner.commit();report['status']='passed'
             finally:
                 if server:

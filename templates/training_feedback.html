@@ -79,7 +79,7 @@
             border: 1px solid #fca5a5;
         }
 
-        .result-banner h2 {
+        .result-banner h1 {
             margin: 0 0 10px;
             font-size: 26px;
         }
@@ -190,104 +190,21 @@
         .reward-table th,.reward-table td { padding: 10px; border: 1px solid #718096; text-align: left; }
         a:focus-visible,button:focus-visible,summary:focus-visible { outline: 3px solid #1a56a3; outline-offset: 3px; }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='feedback.css') }}">
 </head>
-<body>
-
-    <header>
-        <h1>PhishSense</h1>
-        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
-    </header>
-
-    <main>
-        <div class="company-label">
-            Evercrest Group | Security Awareness Training
-        </div>
-
-        <div class="feedback-card">
-
-            {% if is_correct %}
-            <div class="result-banner correct">
-                <h2>Correct Answer!</h2>
-                <p>Great job reviewing this email.</p>
-            </div>
-            {% else %}
-            <div class="result-banner incorrect">
-                <h2>Not Quite!</h2>
-                <p>Review the explanation below to understand this scenario.</p>
-            </div>
-            {% endif %}
-
-            <div class="detail-row">
-                <span class="detail-label">Email Subject</span>
-                <div class="detail-value">{{ scenario["subject"] }}</div>
-            </div>
-
-            <div class="detail-row">
-                <span class="detail-label">Your Answer</span>
-                <div class="detail-value">
-                    {% if user_answer == 1 %}
-                        Phishing
-                    {% else %}
-                        Legitimate
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="detail-row">
-                <span class="detail-label">Correct Classification</span>
-                <div class="detail-value">
-                    {% if scenario["is_phishing"] == 1 %}
-                        Phishing
-                    {% else %}
-                        Legitimate
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="detail-row">
-                <span class="detail-label">Your Confidence Level</span>
-                <div class="detail-value">
-                    {{ confidence_level }} out of 5
-                </div>
-            </div>
-
-            {% if reasoning is defined and reasoning %}
-            <div class="detail-row">
-                <span class="detail-label">Your Explanation</span>
-                <div class="detail-value">{{ reasoning }}</div>
-            </div>
-            {% endif %}
-
-            <div class="explanation-card">
-                <h3>Why Is This the Correct Answer?</h3>
-                <p>{{ scenario["explanation"] }}</p>
-            </div>
-
-        </div>
-
-        {% from "gamification.html" import feedback %}
-        {{ feedback(reward_receipt, reward_session, completion_reward) }}
-
-        {% if training_complete %}
-        <p>Your ten-email session is complete. <a href="{{ url_for('results',session_id=training_session_id) }}">View Session Results</a></p>
-        {% endif %}
-
-        <div class="actions">
-            <a
-                href="{{ url_for('inbox') }}"
-                class="button primary-button"
-            >
-                Return to Inbox
-            </a>
-
-            <a
-                href="{{ url_for('dashboard') }}"
-                class="button secondary-button"
-            >
-                Return to Dashboard
-            </a>
-        </div>
-    </main>
-
-</body>
-</html>
+<body class="ps-feedback">{% from "ui_icons.html" import icon %}{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1">
+<div class="feedback-intro"><span class="company-label">Evercrest Group</span><span class="feedback-eyebrow">Email review · Educational feedback</span></div>
+<article class="feedback-card" aria-labelledby="feedback-heading">
+{% if is_correct %}<div class="result-banner correct"><span class="feedback-status-icon">{{ icon('check') }}</span><div><h1 id="feedback-heading">Correct Answer!</h1><p>Great job reviewing this email.</p></div></div>
+{% else %}<div class="result-banner incorrect"><span class="feedback-status-icon">{{ icon('info') }}</span><div><h1 id="feedback-heading">Not Quite!</h1><p>Review the explanation below to understand this scenario.</p></div></div>{% endif %}
+<div class="feedback-content"><div class="feedback-subject"><span class="detail-label">Email Subject</span><h2>{{ scenario['subject'] }}</h2></div>
+<dl class="feedback-summary"><div><dt>Your Answer</dt><dd>{{ 'Phishing' if user_answer==1 else 'Legitimate' }}</dd></div><div><dt>Correct Classification</dt><dd>{{ 'Phishing' if scenario['is_phishing']==1 else 'Legitimate' }}</dd></div><div><dt>Your Confidence Level</dt><dd>{{ confidence_level }} out of 5</dd></div></dl>
+<section class="explanation-card" aria-labelledby="explanation-heading"><h2 id="explanation-heading">Why Is This the Correct Answer?</h2><p>{{ scenario['explanation'] }}</p></section>
+{% if reasoning is defined and reasoning %}<details class="feedback-reasoning"><summary>Your Explanation</summary><p>{{ reasoning }}</p></details>{% endif %}
+</div></article>
+{% from "gamification.html" import feedback %}{{ feedback(reward_receipt,reward_session,completion_reward) }}
+{% if training_complete %}<section class="feedback-complete" aria-label="Session completion"><h2>Training session complete</h2><p>Your ten-email session is complete.</p><a class="feedback-primary" href="{{ url_for('results',session_id=training_session_id) }}">View Session Results</a></section>{% endif %}
+<nav class="feedback-actions" aria-label="Continue after feedback"><a href="{{ url_for('inbox') }}" class="{{ 'feedback-secondary' if training_complete else 'feedback-primary' }}">Return to Inbox</a><a href="{{ url_for('dashboard') }}" class="feedback-secondary">Return to Dashboard</a></nav>
+</main></body></html>

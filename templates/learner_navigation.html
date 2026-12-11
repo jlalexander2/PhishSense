@@ -1,0 +1,7 @@
+<a class="ps-skip" href="#learner-main">Skip to main content</a>
+<header class="ps-header">
+<nav class="ps-nav" aria-label="Learner navigation">
+<a class="ps-brand" href="{{ url_for('dashboard') }}" aria-label="PhishSense dashboard"><svg viewBox="0 0 40 44" fill="none" aria-hidden="true" focusable="false"><path d="M20 3 36 9v12c0 10-9 17-16 20C13 38 4 31 4 21V9L20 3Z" stroke="currentColor" stroke-width="2"/><path d="m12 22 5 5 11-12" stroke="currentColor" stroke-width="2.5"/></svg><span>PhishSense</span></a>
+<div class="ps-nav-links"><a href="{{ url_for('dashboard') }}"{% if request.endpoint=='dashboard' %} aria-current="page"{% endif %}>Dashboard</a><a href="{{ url_for('inbox') }}"{% if request.endpoint in ('inbox','training') %} aria-current="page"{% endif %}>Training</a><a href="{{ url_for('history') }}"{% if request.endpoint=='history' %} aria-current="page"{% endif %}>History</a></div>
+<a class="ps-logout" href="{{ url_for('logout') }}">Log Out <span aria-hidden="true">↗</span></a>
+</nav></header>

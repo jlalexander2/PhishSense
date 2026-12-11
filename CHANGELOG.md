@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.1 — supplemental post-Milestone 9
+
+- Six approved UI phases: shared navigation/dashboard; corporate inbox/email; immediate feedback; results/history/mistakes; login; registration/system notices.
+- Persist unfinished sessions across logout/login, browser refresh and return navigation; serialize application session creation per learner to prevent unintended concurrent duplicates.
+- Preserve existing duplicate rows, history, research conditions, thresholds, scoring, rewards and dashboard memory optimization; no schema migration added.
+- 315 distinct automated passes across controlled runs (231 offline / 84 database), successful real-browser workflows for both conditions, and user acceptance of all 18 manual persistence checks.
+- Preserve the intermittent connection-refusal investigation: bounded tracked connections and clean continuation, unresolved root cause; no retries or pooling changes.
+- Six incomplete contrast states separately measured: 240 samples passed, minimum 5.65:1; human accessibility checks remain documented and no full WCAG compliance claim is made.
+- Authorized source-code release only; no production access, migration or deployment. The TEST review environment is retained for remaining manual accessibility checks.
+
 ## v0.9.0 — Milestone 9
 
 - Accessible native expandable attachment previews: escaped, inert, identical for both groups.

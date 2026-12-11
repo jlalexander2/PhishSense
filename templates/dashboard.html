@@ -1,91 +1,39 @@
-
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learner Dashboard - PhishSense</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 40px;
-        }
-
-        .dashboard {
-            max-width: 850px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-        }
-
-        h1 { color: #243b53; }
-
-        .options {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        .option {
-            padding: 20px;
-            background: #eaf2ff;
-            border-radius: 8px;
-        }
-
-        a { color: #174ea6; }
-        .summary { margin-top: 24px; border-top: 1px solid #dce3ed; padding-top: 16px; }
-        .metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px; }
-        .metric { background: #f4f7fb; padding: 16px; border-radius: 8px; }
-        .metric dt { color: #52637b; font-size: 14px; }
-        .metric dd { margin: 8px 0 0; font-size: 24px; font-weight: bold; color: #243b53; }
-        a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
-        @media(max-width:600px) { body { padding: 16px; } .dashboard { padding: 20px; } }
-
-        .reward-section { margin: 24px 0; padding: 20px; border: 1px solid #c9d5e3; border-radius: 12px; background: #f8fafc; color: #172638; }
-        .reward-disclaimer { line-height: 1.6; color: #35465c; }
-        .achievement-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
-        .achievement { padding: 16px; border: 2px solid #718096; border-radius: 10px; background: white; }
-        .achievement-earned { border-color: #17624f; }
-        .achievement h3 { margin-top: 0; } .achievement progress { width: 100%; }
-        .reward-table { overflow-x: auto; } .reward-table table { border-collapse: collapse; width: 100%; }
-        .reward-table th,.reward-table td { padding: 10px; border: 1px solid #718096; text-align: left; }
-        a:focus-visible,button:focus-visible,summary:focus-visible { outline: 3px solid #1a56a3; outline-offset: 3px; }
-    </style>
-</head>
-<body>
-    <main class="dashboard">
-        <h1>Welcome, {{ username }}!</h1>
-        <p>Your PhishSense Learner Dashboard</p>
-        <p>Build your phishing awareness skills through
-           personalized training.</p>
-
-        <section class="summary" aria-labelledby="progress-heading">
-            <h2 id="progress-heading">Your Training Progress</h2>
-            <dl class="metrics">
-                <div class="metric"><dt>Completed sessions</dt><dd>{{ history.completed_count }}</dd></div>
-                <div class="metric"><dt>Recorded responses in completed sessions</dt><dd>{{ history.overall.response_count }}</dd></div>
-                <div class="metric"><dt>Overall accuracy</dt><dd>{{ '%.1f%%'|format(history.overall.accuracy_percent) if history.overall.accuracy_percent is not none else '—' }}</dd></div>
-                <div class="metric"><dt>Average response time</dt><dd>{{ '%.1f s'|format(history.overall.average_response_time) if history.overall.average_response_time is not none else '—' }}</dd></div>
-                <div class="metric"><dt>Average confidence</dt><dd>{{ '%.2f / 5'|format(history.overall.average_confidence) if history.overall.average_confidence is not none else '—' }}</dd></div>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Learner Dashboard | PhishSense</title><link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}"></head>
+<body class="ps-dashboard">{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1">
+<div class="ps-welcome"><h1>Welcome, {{ username }}!</h1><p class="ps-muted">Your PhishSense learner dashboard</p></div>
+<section class="ps-training-banner" aria-labelledby="training-heading"><div><h2 id="training-heading">Ready to protect Evercrest Group?</h2><p>Practice recognizing workplace phishing, review your decisions, and build your skills.</p></div><a class="ps-primary" href="{{ url_for('training') }}">{{ 'Resume Training' if history.in_progress_count else 'Start Training' }} <span aria-hidden="true">&nbsp;→</span></a></section>
+<section aria-labelledby="progress-heading"><h2 class="ps-section-title" id="progress-heading">Your Training Progress</h2>
+            <dl class="ps-metrics">
+                <div class="ps-metric"><dt>Completed sessions</dt><dd>{{ history.completed_count }}</dd></div>
+                <div class="ps-metric"><dt>Recorded responses in completed sessions</dt><dd>{{ history.overall.response_count }}</dd></div>
+                <div class="ps-metric"><dt>Overall accuracy</dt><dd>{{ '%.1f%%'|format(history.overall.accuracy_percent) if history.overall.accuracy_percent is not none else '—' }}</dd></div>
+                <div class="ps-metric"><dt>Average response time</dt><dd>{{ '%.1f s'|format(history.overall.average_response_time) if history.overall.average_response_time is not none else '—' }}</dd></div>
+                <div class="ps-metric"><dt>Average confidence</dt><dd>{{ '%.2f / 5'|format(history.overall.average_confidence) if history.overall.average_confidence is not none else '—' }}</dd></div>
             </dl>
-            {% if latest %}
+<div class="ps-muted">            {% if latest %}
             <p><a href="{{ url_for('results', session_id=latest.session_id) }}">Review your latest completed session</a></p>
             {% if history.accuracy_change_points is not none %}<p>Latest versus previous completed session: {{ '%+.1f'|format(history.accuracy_change_points) }} percentage points in accuracy.</p>{% endif %}
             {% else %}<p>No completed sessions yet. Finish a ten-email session to see your performance summary.</p>{% endif %}
             {% if history.in_progress_count %}<p>{{ history.in_progress_count }} in-progress session(s); excluded from completed-session statistics.</p>{% endif %}
             <p>Metrics combine recorded responses from completed training sessions. Difficulty and content may vary. <a href="{{ url_for('history') }}">Review training history</a>.</p>
-        </section>
 
-        {% from "gamification.html" import session_card, disclaimer %}
-        <section class="reward-section" aria-label="Learner points and achievements">
-            <h2>Your training achievements</h2>
-            {% if rewards %}
-            <p>Accumulated points: <strong>{{ rewards.points }}</strong>. Correct classifications earn 100 points; completed sessions earn 250 bonus points.</p>
-            <p>Only reward-enabled training sessions contribute. Earlier training records remain unchanged. New sessions reset the fictional budget; points and earned achievements persist.</p>
+
+</div></section>
+{% from "gamification.html" import session_card, disclaimer %}
+<div class="ps-two-column">
+<section class="ps-panel" aria-labelledby="achievement-heading"><h2 id="achievement-heading">Achievements</h2>
+{% if rewards %}{% set earned = rewards.badges|selectattr('earned')|list|length %}
+<p class="ps-value">{{ '{:,}'.format(rewards.points) }} <span class="ps-muted">accumulated points</span></p><p>{{ earned }} of {{ rewards.badges|length }} achievements earned</p>
+<div class="ps-track" role="progressbar" aria-label="Achievements earned" aria-valuemin="0" aria-valuemax="{{ rewards.badges|length }}" aria-valuenow="{{ earned }}"><span style="width: {{ (100 * earned / (rewards.badges|length)) if rewards.badges else 0 }}%"></span></div>
+<p class="ps-muted">Cumulative rewards from reward-enabled training; separate from completed-session performance.</p><a href="#achievement-content">View achievement details ↓</a>{% else %}<p>Rewards are not enabled for this installation.</p>{% endif %}</section>
+<section class="ps-panel" aria-labelledby="company-heading"><h2 id="company-heading">Protect the Company</h2>
+{% if rewards and rewards.current %}<p class="ps-value">${{ '{:,}'.format(rewards.current.budget_remaining) }}</p><p>Current in-progress reward-enabled session</p>{% elif rewards %}<p class="ps-value">No active budget</p><p class="ps-muted">No in-progress reward-enabled session. A new session starts with a fictional $100,000 budget.</p>{% else %}<p>Rewards are not enabled for this installation.</p>{% endif %}
+<p class="ps-muted">Fictional company resources only. No real-world monetary consequences.</p>{% if rewards %}<a href="#simulation-content">View simulation details ↓</a>{% endif %}</section></div>
+<nav class="ps-shortcuts" aria-label="Explore your training"><div class="ps-shortcut"><a href="{{ url_for('results') }}">My Results <span aria-hidden="true">&nbsp;→</span></a><p>Review your recorded session performance.</p></div><div class="ps-shortcut"><a href="{{ url_for('mistakes') }}">My Mistake Patterns <span aria-hidden="true">&nbsp;→</span></a><p>Understand recurring classification mistakes.</p></div><div class="ps-shortcut"><a href="{{ url_for('history') }}">Training History <span aria-hidden="true">&nbsp;→</span></a><p>Look back at completed training sessions.</p></div></nav>
+{% if rewards %}
+<details class="ps-details" id="achievement-details"><summary>Achievement details</summary><div class="ps-details-content" id="achievement-content"><p>Accumulated points: <strong>{{ '{:,}'.format(rewards.points) }}</strong>. Correct classifications earn 100 points; completed sessions earn 250 bonus points.</p><p>Only reward-enabled training sessions contribute. Earlier training records remain unchanged. New sessions reset the fictional budget; points and earned achievements persist.</p>
             <div class="achievement-grid">
             {% for badge in rewards.badges %}
             <article class="achievement {{ 'achievement-earned' if badge.earned else '' }}" aria-labelledby="badge-{{ badge.code }}">
@@ -97,38 +45,9 @@
             {% endfor %}
             </div>
             {% if rewards.latest_change is not none %}<p>Latest eligible session accuracy change: {{ '%+.1f'|format(rewards.latest_change) }} percentage points.</p>{% endif %}
+</div></details>
+<details class="ps-details" id="simulation-details"><summary>Protect the Company — simulation details</summary><div class="ps-details-content" id="simulation-content">
             {% if rewards.current %}<h3>Latest in-progress reward-enabled session</h3>{{ session_card(rewards.current) }}{% else %}<p>No in-progress reward-enabled session. A new training session begins with a fictional $100,000 budget.</p>{{ disclaimer() }}{% endif %}
-            {% if rewards.recent %}<h3>Recent completed session rewards</h3>{{ disclaimer() }}<div class="reward-table"><table><caption>Latest five completed reward-enabled sessions; older earned points and badges remain in your totals.</caption><thead><tr><th scope="col">Session</th><th scope="col">Points earned</th><th scope="col">Fictional loss</th><th scope="col">Final fictional budget</th></tr></thead><tbody>{% for item in rewards.recent %}<tr><td><a href="{{ url_for('results',session_id=item.session_id) }}">Session {{ item.session_id }}</a></td><td>{{ item.points }}</td><td>${{ '{:,}'.format(item.total_loss) }}</td><td>${{ '{:,}'.format(item.budget_remaining) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-            {% else %}<p>Rewards are not enabled for this installation. Existing training and historical records are preserved.</p>{% endif %}
-        </section>
-
-        <div class="options">
-            <div class="option">
-                <h2>Start Training</h2>
-                <p>Practice identifying phishing emails.</p>
-                <a href="{{ url_for('training') }}">Start Training</a>
-            </div>
-
-            <div class="option">
-                <h2>My Mistake Patterns</h2>
-                <p>Review recurring classification mistakes in your training.</p>
-                <a href="{{ url_for('mistakes') }}">View Mistake Patterns</a>
-            </div>
-
-            <div class="option">
-                <h2>My Results</h2>
-                <p>Review your training performance.</p>
-                <a href="{{ url_for('results') }}">View Results</a>
-            </div>
-
-            <div class="option">
-                <h2>Training History</h2>
-                <p>Review your previous sessions.</p>
-                <a href="{{ url_for('history') }}">View History</a>
-            </div>
-        </div>
-
-        <p><a href="{{ url_for('logout') }}">Log Out</a></p>
-    </main>
-</body>
-</html>
+            {% if rewards.recent %}<h3>Recent completed session rewards</h3>{{ disclaimer() }}<div class="reward-table" tabindex="0" role="region" aria-label="Recent completed session rewards table"><table><caption>Latest five completed reward-enabled sessions; older earned points and badges remain in your totals.</caption><thead><tr><th scope="col">Session</th><th scope="col">Points earned</th><th scope="col">Fictional loss</th><th scope="col">Final fictional budget</th></tr></thead><tbody>{% for item in rewards.recent %}<tr><td><a href="{{ url_for('results',session_id=item.session_id) }}">Session {{ item.session_id }}</a></td><td>{{ '{:,}'.format(item.points) }}</td><td>${{ '{:,}'.format(item.total_loss) }}</td><td>${{ '{:,}'.format(item.budget_remaining) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</div></details>{% endif %}
+</main><footer class="ps-footer">PhishSense · Learn. Recognize. Protect.</footer></body></html>

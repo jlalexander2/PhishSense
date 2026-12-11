@@ -3,27 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - PhishSense</title>
+    <meta name="theme-color" content="#142B43">
+    <title>{{ 'Registration Failed' if register_error else 'Register' }} | PhishSense</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='auth.css') }}">
 </head>
-<body>
-    <h1>Create Your PhishSense Account</h1>
-    <p>Register to begin your phishing awareness training.</p>
-
-    <form method="POST">
+<body class="ps-auth">
+<a class="auth-skip" href="#register-heading">Skip to registration form</a>
+    <main class="layout">
+        <section class="intro" aria-labelledby="intro-heading">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="PhishSense home">
+                <svg class="brand-icon" viewBox="0 0 40 44" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M20 3 36 9v12c0 10-9 17-16 20C13 38 4 31 4 21V9L20 3Z" stroke="currentColor" stroke-width="2"/>
+                    <path d="m12 22 5 5 11-12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                PhishSense
+            </a>
+            <div>
+                <div class="eyebrow">Pause. Inspect. Decide.</div>
+                <h1 id="intro-heading">A sharper eye.<br>A safer inbox.</h1>
+                <p class="intro-copy">Build your phishing awareness one email at a time. Practice spotting warning signs in a simulated workplace inbox, and learn from every decision.</p>
+                <div class="preview" role="group" aria-label="Training preview">
+                    <div class="preview-header">
+                        <strong>Evercrest Group</strong>
+                        <span class="preview-label">Training preview</span>
+                    </div>
+                    <div class="preview-message">
+                        <svg class="mail-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="m3 6 9 7 9-7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                        <p>Does this email add up?<br><span>Inspect the sender. Look for the clues.</span></p>
+                    </div>
+                </div>
+            </div>
+            <p class="intro-footer">Phishing awareness through practice.<br>A Computer Science capstone project.</p>
+        </section>
+        <section class="login-panel" aria-labelledby="register-heading">
+            <div class="login-card">
+                <p class="step-label">Your learning space</p>
+                <h2 id="register-heading" tabindex="-1">Create your account.</h2>
+                <p class="subtitle">Register to begin your phishing awareness training.</p>
+                {% if register_error %}<div class="login-error" id="register-error" role="alert" aria-atomic="true"><h3>Registration Failed</h3><p>{{ register_error }}</p></div>{% endif %}
+                <form{% if register_error %} aria-describedby="register-error"{% endif %} method="POST" action="{{ url_for('register') }}">
                     <input type="hidden" name="auth_form_token" value="{{ auth_form_token }}">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" maxlength="80" required>
-        <br><br>
-
-        <label for="email">Email:</label>
-        <input type="email" id="email" name="email" maxlength="254" required>
-        <br><br>
-
-        <label for="password">Password:</label>
-        <input type="password" id="password" name="password" maxlength="1024" required>
-        <br><br>
-
-        <button type="submit">Create Account</button>
-    </form>
+                    <div class="field"><label for="username">Username</label><input type="text" id="username" name="username" maxlength="80" autocomplete="nickname"{% if register_error %} aria-describedby="register-error"{% endif %} required></div>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email"{% if register_error %} aria-describedby="register-error"{% endif %} maxlength="254" autocomplete="email" placeholder="Your account email" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password"{% if register_error %} aria-describedby="register-error"{% endif %} maxlength="1024" autocomplete="new-password" required>
+                    </div>
+                    <button class="submit" type="submit">Create Account</button>
+                </form>
+                <p class="signup">Already have an account? <a href="{{ url_for('login') }}">Log In</a></p>
+                {% if register_error %}<p class="signup"><a href="{{ url_for('register') }}">Try Again</a></p>{% endif %}
+                <p class="note">Practice with simulated emails.<br>Learn the clues you can use beyond the inbox.</p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

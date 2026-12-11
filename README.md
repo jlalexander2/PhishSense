@@ -1,10 +1,25 @@
 # PhishSense
 
-**Version:** v0.9.0 (Milestone 9)
+**Version:** v0.9.1 (supplemental post-Milestone 9)
 
-**Status:** Milestone 9 verification completed across controlled automated runs; user reported successful manual testing of reviewed functionality. Item-level accessibility/contrast acceptance remains unconfirmed. Production deployment remains separately authorized.
+**Status:** Six supplemental UI phases and session persistence are accepted. Controlled regression and targeted contrast measurements passed; human accessibility checks remain pending. No full WCAG compliance or complete research readiness is claimed. Production deployment remains separately authorized.
 
 **Project Type:** Master's Capstone — Cybersecurity Awareness Training
+
+## Supplemental v0.9.1 source release
+
+Six visually approved post-Milestone 9 UI refinement phases and the accepted
+session-persistence correction are included in **v0.9.1**.
+This is an authorized source release, not a production deployment.
+Current local verification: **315 distinct passes (231 offline / 84 database)**
+across controlled runs, successful browser workflows for both groups, and all
+18 user-performed persistence checks passed. Research conditions, metrics, rewards,
+scenario content and history are preserved. See [release readiness](V091_RELEASE_READINESS.md),
+[session correction](SESSION_PERSISTENCE_CORRECTION.md) and [connection investigation](DATABASE_CONNECTION_INVESTIGATION.md).
+The six targeted contrast states passed 240 instrumented samples (minimum 5.65:1).
+[Human accessibility checks](UI_ACCESSIBILITY_REVIEW.md) and the intermittent refusal's root cause remain open;
+no full WCAG certification or production readiness is implied. This work adds no
+formal milestone to the existing nine-milestone roadmap.
 
 ## Project Overview
 
@@ -18,17 +33,18 @@ The long-term objective is to evaluate whether adaptive phishing-awareness train
 
 ## Current Development Version
 
-**PhishSense v0.9.0 (Milestone 9)**
+**PhishSense v0.9.1 (supplemental post-Milestone 9)**
 
-This release adds accessible, inert expandable attachment previews, improves
-focus/contrast/ARIA behavior, and documents complete regression evidence:
+The v0.9.0 baseline added accessible, inert expandable attachment previews, improved
+focus/contrast/ARIA behavior, and documented its regression evidence:
 250 distinct passing cases across controlled runs (173 offline / 77 database).
 Adaptive/control rules, participant identity, balanced selection, gamification,
 historical records and dashboard metrics remain unchanged. Controlled memory
 verification confirms lower temporary dashboard allocations, with no demonstrated
 retained-memory/RSS benefit and a measured latency tradeoff.
 The user reported successful manual testing of reviewed functionality; unspecified
-VoiceOver, keyboard, responsive-table and six contrast checks remain unconfirmed.
+VoiceOver, keyboard and responsive-table human checks remain unconfirmed. The six
+contrast states received separate passing instrumented measurements for v0.9.1.
 See [Milestone 9](MILESTONE9.md) and [performance evidence](MILESTONE9_PERFORMANCE.md).
 
 Implemented features include:
@@ -183,7 +199,7 @@ The current training workflow follows these steps:
 11. The learner receives immediate educational feedback.
 12. The learner returns to the inbox, where progress and review status are updated.
 
-The current prototype supports the core workflow. Additional functionality will be introduced in later milestones.
+The current prototype supports the core workflow. Remaining research and deployment work requires separate authorization.
 
 ## Development Progress
 
@@ -270,7 +286,7 @@ baseline items, then 3 phishing / 2 legitimate, preserving control difficulties
 and the experimental evaluator. Older sessions retain their protocol and plans.
 See [BALANCED_SELECTION.md](BALANCED_SELECTION.md) and
 [MILESTONE6_STATUS.md](MILESTONE6_STATUS.md) for current validation and limitations.
-At that checkpoint the published release was v0.5.0; current source version is v0.9.0.
+At that checkpoint the published release was v0.5.0; current source version is v0.9.1.
 The [email realism refinement](SCENARIO_REALISM.md) adds inert link inspection and
 attachment presentation; 27 proposed corpus revisions remain separate drafts
 pending review, with no production import. Revision 2 can be inspected in the
@@ -520,14 +536,14 @@ synchronized back to SQLite.
 
 Initial SQLite response recording has also been verified.
 
-The current suite contains 237 tests, with passing evidence across recorded runs (160 offline and 77 DB-dependent); the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
+The current local suite contains 315 tests, with passing evidence across controlled runs (231 offline and 84 DB-dependent); the released v0.9.0 suite contained 250 and the released Milestone 5 suite contained 69. See [TESTING.md](TESTING.md) for coverage, isolation, and validation instructions.
 
 ## Planned Development
 
-Future milestones will focus on:
+Future work within approved project scope (not additional formal milestones) includes:
 
-1. Improving the realism and complexity of simulated email scenarios.
-2. Introducing safe, realistic-looking links and attachment representations.
+1. Piloting the refined simulated email corpus with approved participants.
+2. Evaluating the implemented inert links and expandable attachment previews.
 3. Expanding and piloting the approved scenario pool.
 4. Preparing authorized live recruitment/deployment and further research administration.
 5. Adding pre-training and post-training assessments.
@@ -565,12 +581,13 @@ The current prototype demonstrates the core training experience and establishes 
 | v0.7.0 | Milestone 7 | Achievements, points, fictional company budget, dashboard memory optimization and guarded testing diagnostics |
 | v0.8.0 | Milestone 8 | Pseudonymous participant enrollment, explicit 15/15 assignment, identity protection and data linkage |
 | v0.9.0 | Milestone 9 | Inert attachment inspection, accessibility repairs, complete controlled regression and performance verification |
+| v0.9.1 | Supplemental post-Milestone 9 | Six approved UI refinement phases and accepted session persistence; no roadmap expansion |
 
 ## Project Status
 
-**Current Version: v0.9.0 (Milestone 9)**
+**Current Version: v0.9.1 (supplemental post-Milestone 9)**
 
-Release metadata is recorded in [VERSION](VERSION). See [v0.9.0 notes](releases/v0.9.0.md),
+Release metadata is recorded in [VERSION](VERSION). See [v0.9.1 notes](releases/v0.9.1.md),
 [CHANGELOG](CHANGELOG.md), [Milestone 9](MILESTONE9.md), and [testing evidence](TESTING.md).
 Historical milestone documents preserve the evidence available at those checkpoints.
 A Git tag identifies source code; it does not apply migrations or deploy the app.

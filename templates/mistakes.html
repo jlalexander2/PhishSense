@@ -26,11 +26,13 @@
         a:focus-visible { outline: 3px solid #2563eb; outline-offset: 5px; }
         @media (max-width: 650px) { .cards { grid-template-columns: 1fr; } article, .metadata { padding: 18px; } }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='analytics.css') }}">
 </head>
-<body>
-<header><strong>PhishSense</strong> &middot; <a href="{{ url_for('dashboard') }}">Back to Dashboard</a></header>
-<main>
-    <h1>My Mistake Patterns</h1>
+<body class="ui-analytics ui-mistakes">
+{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1">
+    <div class="analytics-heading"><div><p class="analytics-eyebrow">Reflect and improve</p><h1>My Mistake Patterns</h1></div><a class="analytics-back" href="{{ url_for('results') }}">Session results</a></div>
     <p>{{ username }}, this read-only summary covers your recorded training responses across sessions.
        An error type becomes recurring at <strong>{{ summary.threshold }} occurrences</strong>.
        Correct answers do not add to or reset these cumulative counts.</p>
@@ -39,22 +41,22 @@
         <article data-error-type="{{ error.error_type }}">
             <h2>{{ error.label }}</h2>
             <p>{% if error.error_type == 'missed_phishing' %}Phishing emails classified as legitimate.{% else %}Legitimate emails classified as phishing.{% endif %}</p>
-            <p class="count">{{ error.count }} <span style="font-size: 16px; font-weight: normal;">occurrences</span></p>
-            <span class="status {{ 'recurring' if error.recurring else '' }}">{{ 'Recurring' if error.recurring else 'Not recurring' }}</span>
+            <p class="count">{{ error.count }} <span style="font-size: 16px; font-weight: normal;">{{ 'occurrence' if error.count == 1 else 'occurrences' }}</span></p>
+            <span class="status {{ 'recurring' if error.recurring else '' }}">{{ 'No mistakes recorded' if error.count == 0 else ('Recurring' if error.recurring else 'Not recurring') }}</span>
         </article>
         {% endfor %}
     </div>
     <section class="metadata" aria-labelledby="metadata-heading">
-        <h2 id="metadata-heading">Associated scenario metadata</h2>
+        <h2 id="metadata-heading">Areas for improvement</h2>
         <p>Labels below come directly from scenarios answered incorrectly. They show associations,
            not a diagnosis of why you answered incorrectly. One response may be associated with several objectives;
            these counts should not be added together as separate mistakes.</p>
         {% if summary.associations %}
-        <div class="table-wrap"><table>
-            <caption>Exact stored techniques and learning objectives</caption>
-            <thead><tr><th scope="col">Error type</th><th scope="col">Metadata</th><th scope="col">Stored label</th><th scope="col">Count</th><th scope="col">Recurring</th></tr></thead>
+        <p class="table-hint">On smaller screens, focus the table and scroll horizontally to review all columns.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Mistake metadata associations table"><table>
+            <caption>Associated phishing techniques and learning objectives</caption>
+            <thead><tr><th scope="col">Error type</th><th scope="col">Category</th><th scope="col">Technique or learning objective</th><th scope="col">Count</th><th scope="col">Recurring</th></tr></thead>
             <tbody>{% for item in summary.associations %}
-            <tr><td>{{ item.label }}</td><td>{{ item.metadata_type }}</td><td>{{ item.concept }}</td><td>{{ item.count }}</td><td>{{ 'Yes' if item.recurring else 'No' }}</td></tr>
+            <tr><td>{{ item.label }}</td><td>{{ item.metadata_type }}</td><td>{{ item.concept }}</td><td>{{ item.count }}</td><td>{{ 'Recurring' if item.recurring else 'Not recurring' }}</td></tr>
             {% endfor %}</tbody>
         </table></div>
         {% else %}

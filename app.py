@@ -18,6 +18,7 @@ from participant_refs import item_reference, resolve_reference
 from security import database_id, valid_registration, MAX_PASSWORD_LENGTH, MAX_EMAIL_LENGTH, tokens_match
 from flask import Flask, render_template, request, redirect, url_for, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.exceptions import HTTPException, InternalServerError
 
 load_dotenv()
 app = Flask(__name__)
@@ -61,18 +62,43 @@ def auth_actions():
             "training_item_url": training_item_url}
 
 
+def system_notice(message, status, title=None):
+    """Presentation only; keep callers' messages and status codes unchanged."""
+    titles = {400: "Request needs attention", 404: "Page not found", 409: "Training unavailable", 503: "Training unavailable"}
+    return render_template("system_notice.html", message=message, status=status,
+                           title=title or titles.get(status, "Unable to complete request"), notice_kind="error"), status
+
+
+def register_form_error(message, status=400):
+    return render_template("register.html", register_error=message), status
+
+
+@app.errorhandler(HTTPException)
+def styled_http_error(error):
+    # Do not catch arbitrary exceptions or change testing propagation behavior.
+    response = error.get_response()
+    if error.code is None or error.code < 400:
+        return response
+    # Never expose original_exception, SQL/native error strings or request data.
+    message = InternalServerError.description if error.code == 500 else error.description
+    response.set_data(render_template("system_notice.html", title=error.name,
+                      message=message, status=error.code, notice_kind="error"))
+    response.content_type = "text/html; charset=utf-8"
+    return response
+
+
 @app.before_request
 def validate_forms():
     if request.method != "POST":
         return None
     # Reject ambiguous duplicate fields before a route chooses one interpretation.
     if any(len(request.form.getlist(key)) != 1 for key in request.form):
-        return "Ambiguous form fields.", 400
+        return login_form_error("Ambiguous form fields.") if request.endpoint == "login" else (register_form_error("Ambiguous form fields.") if request.endpoint == "register" else system_notice("Ambiguous form fields.", 400))
     if request.endpoint in {"login", "register", "logout"}:
         expected = session.get("auth_form_token")
         actual = request.form.get("auth_form_token", "")
         if not expected or not tokens_match(actual, expected):
-            return "Invalid or expired account form. Reload the page and try again.", 400
+            return login_form_error("Invalid or expired account form. Reload the page and try again.") if request.endpoint == "login" else (register_form_error("Invalid or expired account form. Reload the page and try again.") if request.endpoint == "register" else system_notice("Invalid or expired account form. Reload the page and try again.", 400))
     return None
 
 
@@ -128,6 +154,55 @@ def get_active_training_session(conn, lock=False):
     if row and row['scenario_ids'] is not None:
         session['training_scenario_ids'] = row['scenario_ids']
     return row
+
+
+def bind_training_session(training):
+    """Restore saved state without editing a training/reward/history row."""
+    changed = session.get("training_session_id") != training["session_id"]
+    session["training_session_id"] = training["session_id"]
+    session["training_scenario_ids"] = training["scenario_ids"]
+    if changed or "training_nonce" not in session:
+        session["training_nonce"] = secrets.token_urlsafe(24)
+        for key in ("active_scenario_id", "active_item_ref", "scenario_started_at", "active_form_token"):
+            session.pop(key, None)
+    return training
+
+
+def training_entry_session(conn, start_new=False):
+    """Serialize every UI lookup/create path; never repair historical duplicates.
+
+    Lock only the user here: response recording locks a session then its user,
+    so taking a session row lock after this user lock would invert lock order.
+    These entry routes use the connection's normal READ COMMITTED isolation.
+    """
+    learner = conn.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE",
+                           (session["user_id"],)).fetchone()
+    if learner is None:
+        abort(401)
+    current = get_active_training_session(conn)
+    if current and current["completed_at"] is None and current["scenario_ids"] is not None:
+        return bind_training_session(current)
+    # Saved protocol, ordering, difficulty and reward eligibility remain authoritative.
+    pending = conn.execute("""SELECT * FROM training_sessions WHERE user_id=%s
+        AND session_type='training' AND completed_at IS NULL
+        AND scenario_ids IS NOT NULL ORDER BY session_id DESC LIMIT 1""",
+        (session["user_id"],)).fetchone()
+    if pending:
+        return bind_training_session(pending)
+    if not start_new:
+        if current:
+            return bind_training_session(current)
+        # Do not silently bypass an old missing-plan record on a fresh login.
+        missing = conn.execute("""SELECT * FROM training_sessions WHERE user_id=%s
+            AND session_type='training' AND completed_at IS NULL
+            ORDER BY session_id DESC LIMIT 1""", (session["user_id"],)).fetchone()
+        if missing:
+            return bind_training_session(missing)
+    # Creation commits while still holding the learner lock. Waiting callers
+    # then see the committed unfinished session and bind to it instead of creating.
+    if create_training_session(conn) is None:
+        return None
+    return get_active_training_session(conn)
 
 
 def create_training_session(conn):
@@ -201,27 +276,15 @@ def start_training():
         return redirect(url_for("login"))
     token = session.get("start_training_token")
     if not token or not tokens_match(request.form.get("form_token", ""), token):
-        return "Invalid or expired session action.", 400
+        return system_notice("Invalid or expired session action.", 400)
     conn = get_db_connection()
     try:
-        # Serialize starts; a double click cannot create two unfinished sessions.
-        conn.execute("SELECT user_id FROM users WHERE user_id=%s FOR UPDATE", (session["user_id"],))
-        current = get_active_training_session(conn)
-        if current and current["completed_at"] is None and current["scenario_ids"] is not None:
-            return redirect(url_for("inbox"))
-        pending = conn.execute("""SELECT * FROM training_sessions WHERE user_id=%s
-            AND session_type='training' AND completed_at IS NULL AND algorithm_version=ANY(%s)
-            AND scenario_ids IS NOT NULL ORDER BY session_id DESC LIMIT 1""",
-            (session["user_id"], ["rules-v1", "rules-v2-ordered-control", *PAIR_VERSIONS])).fetchone()
-        if pending:
-            session["training_session_id"] = pending["session_id"]
-            session["training_scenario_ids"] = pending["scenario_ids"]
-        else:
-            try:
-                if create_training_session(conn) is None:
-                    return "No training scenarios are currently available.", 503
-            except ControlScheduleUnavailable:
-                return "Scheduled training is not available yet. Please contact the study coordinator.", 503
+        try:
+            if training_entry_session(conn, start_new=True) is None:
+                return system_notice("No training scenarios are currently available.", 503)
+        except ControlScheduleUnavailable:
+            return system_notice("Scheduled training is not available yet. Please contact the study coordinator.", 503)
+
     finally:
         conn.close()
     return redirect(url_for("inbox"))
@@ -244,7 +307,7 @@ def register():
         password = request.form.get("password", "")
 
         if not valid_registration(username, email, password):
-            return "Enter a valid username, email, and password within the field limits.", 400
+            return register_form_error("Enter a valid username, email, and password within the field limits.")
 
         password_hash = generate_password_hash(
             password,
@@ -264,23 +327,21 @@ def register():
             conn.commit()
 
         except psycopg.errors.UniqueViolation:
-            return (
-                '<h1>Registration Failed</h1>'
-                '<p>That username or email is already registered.</p>'
-                '<a href="/register">Try Again</a>'
-            )
+            return register_form_error("That username or email is already registered.", status=200)
 
         finally:
             conn.close()
 
-        return (
-            '<h1>Registration Successful!</h1>'
-            '<p>Your PhishSense account has been created.</p>'
-            '<p><a href="/login">Log In</a></p>'
-            '<p><a href="/">Return to Homepage</a></p>'
-        )
+        return render_template("system_notice.html", title="Registration Successful!",
+                               message="Your PhishSense account has been created.",
+                               status=200, notice_kind="success")
 
     return render_template("register.html")
+
+
+def login_form_error(message, status=400):
+    """Presentation only: do not echo submitted credentials or alter auth checks."""
+    return render_template("login.html", login_error=message), status
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -291,7 +352,7 @@ def login():
 
         if (not email or len(email) > MAX_EMAIL_LENGTH or "\x00" in email or
                 not password or len(password) > MAX_PASSWORD_LENGTH or "\x00" in password):
-            return "Invalid email or password.", 400
+            return login_form_error("Invalid email or password.")
 
         conn = get_db_connection()
 
@@ -314,11 +375,7 @@ def login():
 
             return redirect(url_for("dashboard"))
 
-        return (
-            '<h1>Login Failed</h1>'
-            '<p>Invalid email or password.</p>'
-            '<a href="/login">Try Again</a>'
-        )
+        return login_form_error("Invalid email or password.", status=200)
 
     return render_template("login.html")
 
@@ -360,41 +417,24 @@ def inbox():
     conn = get_db_connection()
 
     try:
-        training_session = get_active_training_session(conn)
+        try:
+            training_session = training_entry_session(conn)
+        except ControlScheduleUnavailable:
+            return render_template(
+                "inbox.html", username=session.get("username", "Learner"),
+                emails=[], reviewed_ids=set(), reviewed_count=0, total_count=0,
+                progress_percent=0,
+                training_error="Scheduled training is not available yet. Please contact the study coordinator."
+            ), 503
         scenario_ids = get_training_scenario_ids()
-        if training_session and training_session["scenario_ids"] is None:
+        if training_session and not scenario_ids:
             return render_template("inbox.html", username=session.get("username", "Learner"),
                 emails=[], reviewed_ids=set(), reviewed_count=0, total_count=0,
                 progress_percent=0, legacy_plan_missing=True,
                 training_error="This historical session has no saved scenario plan. Its records are preserved; start a new session to continue training."), 409
-
-        if (
-            training_session is None
-            or not scenario_ids
-        ):
-            try:
-                training_session_id = create_training_session(conn)
-            except ControlScheduleUnavailable:
-                return render_template(
-                    "inbox.html", username=session.get("username", "Learner"),
-                    emails=[], reviewed_ids=set(), reviewed_count=0, total_count=0,
-                    progress_percent=0,
-                    training_error="Scheduled training is not available yet. Please contact the study coordinator."
-                ), 503
-
-            if training_session_id is None:
-                return render_template(
-                    "inbox.html",
-                    username=session.get("username", "Learner"),
-                    emails=[],
-                    reviewed_ids=set(),
-                    reviewed_count=0,
-                    total_count=0,
-                    progress_percent=0
-                )
-
-            training_session = get_active_training_session(conn)
-            scenario_ids = get_training_scenario_ids()
+        if training_session is None:
+            return render_template("inbox.html", username=session.get("username", "Learner"),
+                emails=[], reviewed_ids=set(), reviewed_count=0, total_count=0, progress_percent=0)
 
         placeholders = ",".join("%s" for _ in scenario_ids)
 
@@ -523,7 +563,9 @@ def training():
             "training.html",
             scenario=scenario,
             username=session.get("username", "Learner"),
-            form_token=session["active_form_token"], item_ref=reference
+            form_token=session["active_form_token"], item_ref=reference,
+            reviewed_count=len(reviewed_ids.intersection(get_training_scenario_ids())),
+            total_count=len(get_training_scenario_ids()),
         )
 
     try:
@@ -533,32 +575,32 @@ def training():
         )
 
     except (ValueError, TypeError):
-        return "Invalid training response.", 400
+        return system_notice("Invalid training response.", 400)
 
     reasoning = request.form.get("reasoning", "").strip()
     form_token = request.form.get("form_token", "")
 
     reference = request.form.get("item_ref", "")
     if "scenario_id" in request.form:
-        return "Numeric scenario references are not accepted.", 400
+        return system_notice("Numeric scenario references are not accepted.", 400)
 
     if user_answer not in (0, 1):
-        return "Invalid classification.", 400
+        return system_notice("Invalid classification.", 400)
 
     if confidence_level not in range(1, 6):
-        return "Confidence must be between 1 and 5.", 400
+        return system_notice("Confidence must be between 1 and 5.", 400)
 
     if not reasoning:
-        return "Please explain your classification.", 400
+        return system_notice("Please explain your classification.", 400)
 
     if "\x00" in reasoning:
-        return "Invalid explanation.", 400
+        return system_notice("Invalid explanation.", 400)
 
     if len(reasoning) > 5000:
-        return "Your explanation is too long.", 400
+        return system_notice("Your explanation is too long.", 400)
 
     if not reference or not tokens_match(reference, session.get("active_item_ref")):
-        return "This training email is no longer active.", 400
+        return system_notice("This training email is no longer active.", 400)
 
     expected_token = session.get("active_form_token")
 
@@ -566,14 +608,14 @@ def training():
         not expected_token
         or not tokens_match(form_token, expected_token)
     ):
-        return "Invalid or expired training form.", 400
+        return system_notice("Invalid or expired training form.", 400)
 
     started_at = session.get("scenario_started_at")
 
     now = time.time()
     if (type(started_at) not in (int, float) or not math.isfinite(started_at)
             or started_at > now):
-        return "Training start time is invalid. Reopen the email.", 400
+        return system_notice("Training start time is invalid. Reopen the email.", 400)
 
     response_time = now - started_at
 
@@ -586,17 +628,17 @@ def training():
             training_session is None
             or training_session["completed_at"] is not None
         ):
-            return "This training session is no longer active.", 400
+            return system_notice("This training session is no longer active.", 400)
 
         scenario_id = resolve_training_item(reference, get_training_scenario_ids())
         if scenario_id is None:
-            return "This email is no longer part of your training session.", 400
+            return system_notice("This email is no longer part of your training session.", 400)
 
         if training_session['algorithm_version'] in PAIR_VERSIONS and not pair_safe(conn, training_session['scenario_ids']):
-            return "Training selection is unavailable. Please contact the study coordinator.", 409
+            return system_notice("Training selection is unavailable. Please contact the study coordinator.", 409)
 
         if training_session['algorithm_version'] == VERSION and not balanced_plan_safe(conn, training_session['scenario_ids']):
-            return "Training selection is unavailable. Please contact the study coordinator.", 409
+            return system_notice("Training selection is unavailable. Please contact the study coordinator.", 409)
 
         reviewed_ids = get_reviewed_ids(
             conn,
@@ -604,7 +646,7 @@ def training():
         )
 
         if sequence_enforced(training_session) and scenario_id != next_scenario(training_session, reviewed_ids):
-            return "Please complete the next available email first.", 400
+            return system_notice("Please complete the next available email first.", 400)
 
         if scenario_id in reviewed_ids:
             return redirect(url_for("inbox"))
@@ -619,7 +661,7 @@ def training():
         ).fetchone()
 
         if scenario is None:
-            return "Training scenario not found.", 404
+            return system_notice("Training scenario not found.", 404)
 
         is_correct = int(
             user_answer == scenario["is_phishing"]

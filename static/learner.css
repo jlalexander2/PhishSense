@@ -1,0 +1,27 @@
+/* Local Phase 1 learner shell; deliberately scoped away from email content. */
+.ps-header{display:block;background:#142B43;color:#fff;padding:0;border:0}
+.ps-header .ps-nav{box-sizing:border-box;max-width:1160px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.ps-header .ps-brand{display:flex;align-items:center;gap:10px;color:#fff;font:bold 20px Arial,sans-serif;text-decoration:none;margin:0}
+.ps-brand svg{width:27px;height:30px;flex:none}.ps-header .ps-nav-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ps-header .ps-nav a{color:#fff;font-family:Arial,sans-serif;line-height:1.5;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+.ps-header .ps-nav-links a,.ps-header .ps-logout{padding:10px 12px;border-radius:6px;font-size:14px;text-underline-offset:4px}
+.ps-header .ps-nav-links a[aria-current]{background:#326B9C;font-weight:bold;text-decoration:none}
+.ps-header .ps-logout{margin-left:auto;border:1px solid #8195ab;gap:8px;text-decoration:none}
+.ps-header .ps-nav a:hover{ text-decoration:underline }.ps-header a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ps-skip{position:absolute;left:12px;top:-100px;padding:12px;background:#fff;color:#142B43;z-index:1000}.ps-skip:focus{top:12px}
+@media(max-width:600px){.ps-header .ps-nav{padding:10px 16px;gap:8px 12px}.ps-header .ps-nav-links{order:3;width:100%}.ps-header .ps-brand{font-size:18px}}
+body.ps-dashboard{margin:0;background:#F3F6FA;color:#142B43;font:15px/1.6 Arial,Helvetica,sans-serif}
+.ps-dashboard *{box-sizing:border-box}.ps-dashboard a{color:#326B9C;text-underline-offset:3px}.ps-dashboard a:focus-visible,.ps-dashboard summary:focus-visible,.ps-dashboard [tabindex]:focus-visible{outline:3px solid #326B9C;outline-offset:4px}
+.ps-dashboard .ps-header a{color:#fff}.ps-dashboard .ps-header a:focus-visible{outline-color:#fff}
+.ps-dashboard main{max-width:1160px;margin:auto;padding:24px}.ps-dashboard h1{font-size:24px;line-height:1.3;margin:0;overflow-wrap:anywhere}.ps-dashboard h2{font-size:19px;line-height:1.4;margin:0 0 8px}.ps-dashboard h3{font-size:16px}.ps-dashboard p{margin:6px 0 12px}.ps-muted{color:#52637b;font-size:13px}.ps-welcome{margin-bottom:18px}
+.ps-training-banner{background:#142B43;border-radius:12px;padding:22px 24px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px}.ps-training-banner h2{font-size:23px}.ps-training-banner p{color:#e0eaf4;margin:0;max-width:560px}
+.ps-dashboard .ps-primary{background:#326B9C;color:#fff;padding:12px 20px;border-radius:7px;min-height:44px;font-weight:bold;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}.ps-training-banner a:focus-visible{outline-color:#fff}
+.ps-section-title{margin-top:22px!important}.ps-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px 0}.ps-metric,.ps-panel,.ps-shortcut{background:#fff;border:1px solid #d7e0e9;border-radius:10px;padding:16px}.ps-metric dt{font-size:13px;color:#52637b;line-height:1.4}.ps-metric dd{margin:8px 0 0;font-size:25px;font-weight:bold;line-height:1.3}
+.ps-two-column{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.ps-panel .ps-value{font-size:26px;line-height:1.3;font-weight:bold;margin:10px 0;color:#237D68}.ps-panel a{display:inline-flex;align-items:center;min-height:44px;font-weight:bold}.ps-track{height:8px;border-radius:8px;background:#dce8e4;overflow:hidden;margin:12px 0}.ps-track span{display:block;height:100%;background:#237D68}
+.ps-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ps-shortcut a{font-size:16px;font-weight:bold;min-height:44px;display:inline-flex;align-items:center}.ps-shortcut p{color:#52637b;font-size:13px;margin:4px 0}
+.ps-details{background:#fff;border:1px solid #d7e0e9;border-radius:10px;padding:14px 18px;margin-top:16px;scroll-margin-top:20px}.ps-details>summary{cursor:pointer;font-weight:bold;min-height:32px;color:#326B9C}.ps-details-content{padding-top:16px}.ps-dashboard .achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.ps-dashboard .achievement{border:1px solid #8195ab;border-radius:8px;padding:14px}.ps-dashboard .achievement-earned{border:2px solid #237D68}.ps-dashboard .achievement progress{width:100%;accent-color:#237D68}.ps-dashboard .reward-section{padding:16px;border:1px solid #d7e0e9;border-radius:8px;margin:16px 0}.ps-dashboard .reward-disclaimer{color:#52637b;font-size:13px}.ps-dashboard .reward-table{overflow-x:auto}.ps-dashboard .reward-table table{border-collapse:collapse;width:100%}.ps-dashboard .reward-table th,.ps-dashboard .reward-table td{text-align:left;padding:10px;border-bottom:1px solid #d7e0e9}.ps-footer{text-align:center;color:#52637b;font-size:12px;padding:22px 16px}
+@media(max-width:850px){.ps-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.ps-dashboard main{padding:18px 16px}.ps-training-banner{align-items:flex-start;flex-direction:column;padding:20px}.ps-training-banner h2{font-size:21px}.ps-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-two-column,.ps-shortcuts{grid-template-columns:1fr}.ps-dashboard h1{font-size:22px}.ps-metric dd{font-size:22px}}
+
+/* Shared inert icons: decorative, paired with visible labels. */
+.ui-icon{display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle}

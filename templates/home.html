@@ -56,9 +56,10 @@
             .preview-header { flex-wrap: wrap; }
         }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
 </head>
 <body>
-    <header>
+    {% if logged_in %}{% include 'learner_navigation.html' %}{% else %}<header>
         <nav class="navigation" aria-label="Main navigation">
             <a class="brand" href="{{ url_for('home') }}" aria-label="PhishSense home">
                 <svg viewBox="0 0 40 44" fill="none" aria-hidden="true">
@@ -73,8 +74,8 @@
                 <a class="nav-link" href="{{ url_for('login') }}">Log In</a>
             {% endif %}
         </nav>
-    </header>
-    <main>
+    </header>{% endif %}
+    <main id="learner-main" tabindex="-1">
         <section class="hero" aria-labelledby="welcome-heading">
             <div>
                 <p class="eyebrow">Pause. Inspect. Decide.</p>

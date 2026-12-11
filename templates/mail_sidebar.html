@@ -1,0 +1,6 @@
+{% from "ui_icons.html" import icon %}
+<aside class="mail-sidebar" aria-label="Evercrest mailbox">
+<div class="mail-company"><span class="mail-company-icon" aria-hidden="true">E</span><div><strong>Evercrest Group</strong><span>Employee mailbox</span></div></div>
+<nav aria-label="Mailbox folders"><a class="mail-folder" href="{{ url_for('inbox') }}"{% if request.endpoint=='inbox' %} aria-current="page"{% endif %}>{{ icon("mail") }} Inbox</a><a class="mail-folder" href="{{ url_for('dashboard') }}">Learner dashboard</a></nav>
+<div class="mail-session-progress"><h2>Training Progress</h2><p>{{ reviewed_count|default(0) }} of {{ total_count|default(0) }} Emails Reviewed</p><progress aria-label="Emails reviewed" value="{{ reviewed_count|default(0) }}" max="{{ total_count if total_count|default(0)>0 else 1 }}"></progress><p class="mail-note">Review messages in order. Later messages unlock as you progress.</p></div>
+</aside>

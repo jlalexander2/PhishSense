@@ -6,7 +6,7 @@
 <h2>Protect the Company — session simulation</h2>
 {{ disclaimer() }}
 <p>Starting fictional budget: <strong>${{ '{:,}'.format(game.starting_budget) }}</strong> · Remaining fictional budget: <strong>${{ '{:,}'.format(game.budget_remaining) }}</strong></p>
-<p>Session points: <strong>{{ game.points }}</strong> ({{ game.response_points }} classification points + {{ game.completion_bonus }} completion bonus).</p>
+<p>Session points: <strong>{{ '{:,}'.format(game.points) }}</strong> ({{ '{:,}'.format(game.response_points) }} classification points + {{ '{:,}'.format(game.completion_bonus) }} completion bonus).</p>
 <p>Total fictional loss: <strong>${{ '{:,}'.format(game.total_loss) }}</strong>. Missed phishing: {{ game.missed_phishing }}; false alarms: {{ game.false_alarms }}.</p>
 <p>{{ 'Completed session' if game.completed_at else 'In-progress session; this budget is preserved when resumed' }} · Reward rules: {{ game.rules_version }}</p>
 </section>
@@ -16,7 +16,7 @@
 <section class="reward-section" aria-label="Points and fictional financial consequence of this response">
 <h2>Training rewards</h2>
 {{ disclaimer() }}
-<p>This response: <strong>{{ receipt.points }} points</strong>. {% if completion.bonus %}Session completion bonus: <strong>{{ completion.bonus }} points</strong>.{% endif %} Session total: <strong>{{ game.points }} points</strong>.</p>
+<p>This response: <strong>{{ '{:,}'.format(receipt.points) }} points</strong>. {% if completion.bonus %}Session completion bonus: <strong>{{ '{:,}'.format(completion.bonus) }} points</strong>.{% endif %} Session total: <strong>{{ '{:,}'.format(game.points) }} points</strong>.</p>
 {% if receipt.financial_loss == 10000 %}
 <p>A missed phishing message could expose company resources. This exercise assigns a <strong>$10,000 fictional loss</strong> to illustrate that consequence; it is not an estimate of a real incident.</p>
 {% elif receipt.financial_loss == 2500 %}

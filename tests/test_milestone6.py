@@ -170,7 +170,11 @@ def test_dashboard_empty_state_no_invented_score(postgres, monkeypatch):
     client = register_client(app, postgres, 'empty-dashboard', 'control')
     page = client.get('/dashboard')
     assert b'No completed sessions yet' in page.data
-    assert b'0.0%' not in page.data and b'100.0%' not in page.data
+    # Reward progress percentages are independent of completed-session accuracy.
+    metrics = page.data.split(b'<dl class="ps-metrics">', 1)[1].split(b'</dl>', 1)[0]
+    assert b'0.0%' not in metrics and b'100.0%' not in metrics
+    for label in ('Overall accuracy', 'Average response time', 'Average confidence'):
+        assert ('<dt>' + label + '</dt><dd>—</dd>').encode() in metrics
 
 
 def test_unsafe_email_and_reasoning_remain_inert(postgres, monkeypatch):

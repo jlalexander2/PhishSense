@@ -185,7 +185,7 @@ def test_browser_workflow_same_rewards_protocol_independence_and_refresh(postgre
                 assert training['current_difficulty']==(('advanced' if correct_mode else 'beginner') if group=='experimental' else 'beginner')
                 if group=='control':assert training['scenario_ids']==original
     for _ in range(2):assert client.get('/dashboard').status_code==200
-    result=client.get('/results?session_id='+str(sid));assert str(1250 if correct_mode else 250).encode() in result.data
+    result=client.get('/results?session_id='+str(sid));assert format(1250 if correct_mode else 250, ',').encode() in result.data
     with postgres() as c:
         uid=c.execute('SELECT user_id FROM users').fetchone()['user_id']
         assert game.stats(c,uid)['points']==(1250 if correct_mode else 250)

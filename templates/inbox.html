@@ -55,7 +55,7 @@
             text-transform: uppercase;
         }
 
-        .welcome h2 {
+        .welcome h1 {
             color: #14213d;
             font-size: 28px;
             margin: 10px 0;
@@ -281,54 +281,16 @@
             }
         }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='mail.css') }}">
 </head>
 
-<body>
-
-    <header>
-        <h1>PhishSense</h1>
-        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
-    </header>
-
-    <main>
-
-        <section class="welcome">
-            <div class="company-label">
-                Evercrest Group
-            </div>
-
-            <h2>Employee Inbox</h2>
-
-            <p>
-                Welcome, {{ username }}. Review the messages in your inbox
-                and determine whether each email is phishing or legitimate.
-                Your decisions help protect Evercrest Group.
-            </p>
-        </section>
-
-        {% if sequence_locked %}
-            <p class="sequence-note">Review your emails in order. The next available email is ready to open; later emails unlock as you progress.</p>
-        {% endif %}
-
-        <section class="progress-card">
-
-            <div class="progress-header">
-                <h3>Training Progress</h3>
-
-                <span class="progress-count">
-                    {{ reviewed_count }} of {{ total_count }} Emails Reviewed
-                </span>
-            </div>
-
-            <progress
-                class="progress-bar"
-                value="{{ reviewed_count }}"
-                max="{{ total_count if total_count > 0 else 1 }}"
-            ></progress>
-
-        </section>
-
-        <section class="inbox-card">
+<body class="ps-mail">{% from "ui_icons.html" import icon %}{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1" class="mail-workspace">
+{% include 'mail_sidebar.html' %}
+<div class="mail-main"><div class="mail-toolbar"><div><span class="company-label">Evercrest Group</span><h1>Employee Inbox</h1></div><span class="mail-user">{{ username }}</span></div>
+<p class="mail-instructions">Review your next available message, inspect the evidence, and record your decision.</p>
+<div class="mail-inbox-layout">        <section class="inbox-card">
 
             <div class="inbox-header">
                 <h3>Inbox</h3>
@@ -346,9 +308,7 @@
 
                         <div class="email-row completed">
 
-                            <div class="email-icon">
-                                ✓
-                            </div>
+                            <div class="email-icon">{{ icon("check") }}</div>
 
                             <div class="email-info">
 
@@ -371,7 +331,7 @@
                     {% elif sequence_locked and email["scenario_id"] != next_scenario_id %}
 
                         <div class="email-row locked" aria-disabled="true">
-                            <div class="email-icon" aria-hidden="true">&#128274;</div>
+                            <div class="email-icon">{{ icon("lock") }}</div>
                             <div class="email-info">
                                 <div class="email-sender">{{ email["sender_name"] }}</div>
                                 <div class="email-subject">{{ email["subject"] }}</div>
@@ -382,13 +342,11 @@
                     {% else %}
 
                         <a
-                            class="email-row"
+                            class="email-row next-email"
                             href="{{ training_item_url(email['scenario_id']) }}"
                         >
 
-                            <div class="email-icon">
-                                ✉
-                            </div>
+                            <div class="email-icon">{{ icon("mail") }}</div>
 
                             <div class="email-info">
 
@@ -403,7 +361,7 @@
                             </div>
 
                             <span class="email-status unread">
-                                Unread
+                                Next to review
                             </span>
 
                         </a>
@@ -428,6 +386,7 @@
 
         </section>
 
+<section class="mail-empty-pane" aria-label="Reading pane"><span class="mail-envelope">{{ icon("mail") }}</span><h2>Your next message is ready</h2><p>Select the next available email to open its reading pane.</p><p>Messages stay in order throughout your training.</p></section></div>
         {% if total_count > 0 and reviewed_count == total_count %}
 
             <div class="completion-card">
@@ -448,7 +407,4 @@
 
         {% endif %}
 
-    </main>
-
-</body>
-</html>
+</div></main></body></html>

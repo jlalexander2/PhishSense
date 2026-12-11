@@ -1,4 +1,4 @@
-# PhishSense testing — v0.8.0
+# PhishSense testing — v0.9.1
 
 Install the application requirements and configure credentials locally using
 `.env.example`. The example contains placeholders only; actual environment files,
@@ -11,8 +11,9 @@ python scripts/validate_milestone6.py --inventory-only
 python scripts/validate_milestone6.py tests/test_gamification.py::test_atomic_rollback_and_database_constraints
 ```
 
-The current suite contains **237 tests** (160 offline and 77 DB-dependent).
-Recorded evidence covers all 237 across runs, not a single full-suite invocation.
+The current local suite contains **315 tests** (231 offline and 84 DB-dependent).
+Recorded passing evidence covers all 315 across controlled runs, not a single full-suite invocation.
+The released v0.9.0 checkpoint had 250 tests (173 offline / 77 database).
 The milestone checkpoints below retain their historical counts. Without TEST_DATABASE_URL, database tests
 explicitly skip; those skips do not demonstrate successful Supabase validation.
 Set TEST_DATABASE_URL locally to a disposable Supabase development database or an
@@ -38,9 +39,10 @@ are intentionally kept outside the submission because they contain demo login
 information or machine-specific setup. These are optional and are not required
 by pytest or the production application.
 
-For release validation, run the complete suite once with the real PostgreSQL test
-target, record failures/skips honestly, compare public application-table hashes
-before/after, and verify temporary-schema cleanup. Stop on a connection failure;
+For future validation, use explicit controlled batches against only the verified
+disposable TEST target, record failures/skips honestly, compare owned synthetic
+records as appropriate, and independently verify temporary-schema cleanup.
+Never query production to obtain comparison hashes for TEST validation. Stop on a connection failure;
 do not weaken certificate verification or repeatedly retry. Historical pooler
 refusals were intermittent; successful runs showed no connection leaks or backend
 saturation, but their original cause was not conclusively established.
@@ -325,3 +327,29 @@ reported zero violations with six manual contrast uncertainties. User reported
 successful testing of reviewed functionality without an item-level record;
 VoiceOver and other unspecified manual checks remain unverified. See MILESTONE9.md
 and MILESTONE9_PERFORMANCE.md. Production was not accessed or migrated.
+
+
+## Supplemental v0.9.1 acceptance (December 11, 2026)
+
+VERSION is 0.9.1 for the authorized source release. All six supplemental UI phases are visually approved; the
+user confirmed all 18 manual session-persistence checks across both conditions
+passed. Current distinct evidence: **231 offline + 84 database = 315 passes**,
+zero remaining blocked/unexecuted cases. The final offline run passed 231 with
+84 DB cases deliberately deselected and native database connections prohibited.
+Do not count deliberate exclusions as DB passes or the targeted contrast samples
+as extra pytest cases. No completed tests were rerun during documentation-only
+release preparation.
+
+Both guarded Chrome workflows passed logout/login at response five, completion
+of the same session, ordering, group behavior, balance/pair rules, stored metrics
+and rewards. Axe found zero violations across 37 screen instances; its six
+incomplete contrast states were separately measured: 240 samples passed, minimum
+5.65:1. Human accessibility items remain pending in UI_ACCESSIBILITY_REVIEW.md.
+
+Independent inventory confirmed 90 regression-owned schemas and the automated-
+browser schema absent. Seven older review namespaces and a fresh manual review
+schema were intentionally preserved at that checkpoint. No subsequent cleanup is
+claimed. The historical refusal root cause remains unresolved despite 1,490
+successful measured connections/closures in the controlled continuation. See
+DATABASE_CONNECTION_INVESTIGATION.md, SESSION_PERSISTENCE_CORRECTION.md and
+V091_RELEASE_READINESS.md. No production migration/deployment is part of this work.

@@ -41,9 +41,11 @@
         .reward-section { margin: 24px 0; padding: 20px; border: 1px solid #c9d5e3; border-radius: 12px; background: #f8fafc; color: #172638; }
         .reward-disclaimer { line-height: 1.6; color: #35465c; }
     </style>
+<link rel="stylesheet" href="{{ url_for('static',filename='learner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='analytics.css') }}">
 </head>
-<body>
-<header><nav aria-label="Learner navigation"><strong>PhishSense</strong><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('results') }}">My Results</a><a href="{{ url_for('history') }}">Training History</a><a href="{{ url_for('logout') }}">Log Out</a></nav></header>
-<main>{% block content %}{% endblock %}</main>
+<body class="{% block page_class %}{% endblock %}">
+{% include 'learner_navigation.html' %}
+<main id="learner-main" tabindex="-1">{% block content %}{% endblock %}</main>
 </body>
 </html>
