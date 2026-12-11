@@ -44,7 +44,7 @@
         }
 
         .company-label {
-            color: #64748b;
+            color: #52637b;
             font-size: 13px;
             font-weight: bold;
             letter-spacing: 1.5px;
@@ -124,7 +124,13 @@
         .email-permissions ul { margin: 4px 0; padding-left: 20px; }
         .email-link-destination { display: block; padding: 10px 12px; margin: 6px 0; background: #edf3f8; border: 1px solid #c9d5e3; border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
         .email-attachment { display: block; width: fit-content; max-width: 100%; padding: 12px 16px; margin: 12px 0; border: 1px solid #c9d5e3; border-radius: 8px; background: #f8fafc; line-height: 1.6; white-space: normal; }
-        .attachment-preview { display: block; color: #52637b; font-size: 13px; }
+        .attachment-toggle { cursor: pointer; overflow-wrap: anywhere; }
+        .attachment-toggle:focus-visible { outline: 3px solid #174ea6; outline-offset: 4px; }
+        .attachment-action { display: inline-block; margin-left: 12px; color: #174ea6; font-size: 13px; }
+        .attachment-preview { color: #34445c; font-size: 14px; overflow-wrap: anywhere; }
+        .attachment-preview p { margin: 8px 0 0; }
+        .attachment-preview-text { white-space: pre-wrap; }
+        .attachment-safety { color: #52637b; font-size: 12px; }
 
         .answer-card {
             background: white;
@@ -267,7 +273,13 @@
         .email-link:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
         .email-link-destination { display: block; padding: 10px 12px; margin: 6px 0; background: #edf3f8; border: 1px solid #c9d5e3; border-radius: 6px; font-size: 13px; overflow-wrap: anywhere; }
         .email-attachment { display: block; width: fit-content; max-width: 100%; padding: 12px 16px; margin: 12px 0; border: 1px solid #c9d5e3; border-radius: 8px; background: #f8fafc; line-height: 1.6; white-space: normal; }
-        .attachment-preview { display: block; color: #52637b; font-size: 13px; }
+        .attachment-toggle { cursor: pointer; overflow-wrap: anywhere; }
+        .attachment-toggle:focus-visible { outline: 3px solid #174ea6; outline-offset: 4px; }
+        .attachment-action { display: inline-block; margin-left: 12px; color: #174ea6; font-size: 13px; }
+        .attachment-preview { color: #34445c; font-size: 14px; overflow-wrap: anywhere; }
+        .attachment-preview p { margin: 8px 0 0; }
+        .attachment-preview-text { white-space: pre-wrap; }
+        .attachment-safety { color: #52637b; font-size: 12px; }
 
         .answer-card {
                 padding: 22px;
@@ -309,7 +321,7 @@
         {% if scenario %}
             {% set email_view = present_email(scenario) %}
             {% from "email_content.html" import content %}
-            <p class="inspection-help">Inspect a link's destination by hovering or selecting its text (Enter on a keyboard). Link inspection includes the destination and any available application request details. Links do not navigate; attachment cards do not open or download files.</p>
+            <p class="inspection-help">Inspect a link's destination by hovering or selecting its text (Enter on a keyboard). Link inspection includes the destination and any available application request details. Links do not navigate. Select an attachment (Enter or Space on a keyboard) to inspect its filename and any supplied preview text. No file opens or downloads.</p>
             {% if email_view.context %}<aside class="email-context"><h3>Workplace context</h3><p>{{ email_view.context }}</p></aside>{% endif %}
             <div class="email-card">
 

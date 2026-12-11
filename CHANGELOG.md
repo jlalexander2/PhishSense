@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.9.0 — Milestone 9
+
+- Accessible native expandable attachment previews: escaped, inert, identical for both groups.
+- Improved company-label contrast, focusable named analytics table regions and login semantics.
+- 250 distinct passing tests across guarded controlled runs (173 offline / 77 DB).
+- Browser verification of both conditions, ten attachment fixtures, zero detected axe violations; six incomplete contrast checks remain manual.
+- User accepted reviewed functionality; no item-level accessibility findings invented.
+- Independent cleanup confirmed for 79 regression schemas and the final review schema.
+- Controlled memory evidence confirms about 96.1% lower temporary dashboard allocation; no retained/RSS improvement, slower instrumented latency.
+- Earlier connection refusals remain documented with unresolved root cause. No retries or pooling changes introduced.
+- No production migration, corpus activation, deployment or UI redesign.
+
 ## v0.8.0 — Milestone 8
 
 - Opaque pseudonymous participant usernames and researcher-controlled CLI enrollment.

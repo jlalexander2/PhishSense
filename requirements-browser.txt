@@ -1,0 +1,3 @@
+# Optional verification tooling only; install in a separate temporary venv.
+# Use installed Chrome; no browser download or app dependency change required.
+playwright==1.60.0

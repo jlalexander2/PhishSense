@@ -187,13 +187,13 @@ def lifecycle(rec,args,metadata):
     reference=supabase_project(test);target=conninfo_to_dict(test)
     original_connect=psycopg.connect
     def guarded(conninfo='',**kwargs):
-        assert supabase_project(conninfo)==reference,'Non-test connection blocked'
+        if supabase_project(conninfo)!=reference:raise ValueError('Non-test connection blocked')
         p=conninfo_to_dict(conninfo)
-        assert all(p.get(k,'5432' if k=='port' else '')==target.get(k,'5432' if k=='port' else '') for k in ('host','user','dbname','port'))
-        assert not any(k in kwargs for k in ('host','hostaddr','user','dbname','port','service'))
+        if any(p.get(k,'5432' if k=='port' else '')!=target.get(k,'5432' if k=='port' else '') for k in ('host','user','dbname','port')):raise ValueError('Test routing mismatch')
+        if any(k in kwargs for k in ('host','hostaddr','user','dbname','port','service')):raise ValueError('Routing override blocked')
         return original_connect(conninfo,**kwargs)
     namespace='phishsense_review_'+uuid.uuid4().hex
-    metadata.update(production_access='blocked; no production connection',schema_created=False,schema_removed=False)
+    metadata.update(production_access='blocked; no production connection',owned_schema=namespace,schema_created=False,schema_removed=False)
     from unittest.mock import patch
     with patch.object(psycopg,'connect',guarded),patch.dict(os.environ,{'DATABASE_URL':test}):
         with database.get_db_connection() as owner:

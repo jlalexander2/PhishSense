@@ -1,8 +1,8 @@
 # PhishSense
 
-**Version:** v0.8.0 (Milestone 8)
+**Version:** v0.9.0 (Milestone 9)
 
-**Status:** Milestone 8 implemented and validated locally; manual acceptance and screencast completion confirmed by the user. Production migrations/enrollment remain separately authorized deployment work.
+**Status:** Milestone 9 verification completed across controlled automated runs; user reported successful manual testing of reviewed functionality. Item-level accessibility/contrast acceptance remains unconfirmed. Production deployment remains separately authorized.
 
 **Project Type:** Master's Capstone — Cybersecurity Awareness Training
 
@@ -18,16 +18,18 @@ The long-term objective is to evaluate whether adaptive phishing-awareness train
 
 ## Current Development Version
 
-**PhishSense v0.8.0 (Milestone 8)**
+**PhishSense v0.9.0 (Milestone 9)**
 
-This release adds pseudonymous participant usernames, researcher-controlled
-command-line enrollment, explicit experimental/control assignment with 15 slots
-per group, immutable enrollment identity and participant-linked training records.
-Adaptive/control behavior, balanced selection, historical data, gamification and
-the dashboard memory optimization are preserved. Verification covers 237 distinct
-passing cases across controlled runs; manual acceptance and the Milestone 8
-screencast were completed successfully according to the user.
-See [Milestone 8](MILESTONE8.md) for scope, evidence and limitations.
+This release adds accessible, inert expandable attachment previews, improves
+focus/contrast/ARIA behavior, and documents complete regression evidence:
+250 distinct passing cases across controlled runs (173 offline / 77 database).
+Adaptive/control rules, participant identity, balanced selection, gamification,
+historical records and dashboard metrics remain unchanged. Controlled memory
+verification confirms lower temporary dashboard allocations, with no demonstrated
+retained-memory/RSS benefit and a measured latency tradeoff.
+The user reported successful manual testing of reviewed functionality; unspecified
+VoiceOver, keyboard, responsive-table and six contrast checks remain unconfirmed.
+See [Milestone 9](MILESTONE9.md) and [performance evidence](MILESTONE9_PERFORMANCE.md).
 
 Implemented features include:
 
@@ -268,7 +270,7 @@ baseline items, then 3 phishing / 2 legitimate, preserving control difficulties
 and the experimental evaluator. Older sessions retain their protocol and plans.
 See [BALANCED_SELECTION.md](BALANCED_SELECTION.md) and
 [MILESTONE6_STATUS.md](MILESTONE6_STATUS.md) for current validation and limitations.
-At that checkpoint the published release was v0.5.0; current source version is v0.8.0.
+At that checkpoint the published release was v0.5.0; current source version is v0.9.0.
 The [email realism refinement](SCENARIO_REALISM.md) adds inert link inspection and
 attachment presentation; 27 proposed corpus revisions remain separate drafts
 pending review, with no production import. Revision 2 can be inspected in the
@@ -562,13 +564,14 @@ The current prototype demonstrates the core training experience and establishes 
 | v0.6.0 | Milestone 6 | Security and workflow verification, realistic email presentation and balanced selection; original validation checkpoint retained in historical notes |
 | v0.7.0 | Milestone 7 | Achievements, points, fictional company budget, dashboard memory optimization and guarded testing diagnostics |
 | v0.8.0 | Milestone 8 | Pseudonymous participant enrollment, explicit 15/15 assignment, identity protection and data linkage |
+| v0.9.0 | Milestone 9 | Inert attachment inspection, accessibility repairs, complete controlled regression and performance verification |
 
 ## Project Status
 
-**Current Version: v0.8.0 (Milestone 8)**
+**Current Version: v0.9.0 (Milestone 9)**
 
-Release metadata is recorded in [VERSION](VERSION). See [v0.8.0 notes](releases/v0.8.0.md),
-[CHANGELOG](CHANGELOG.md), [Milestone 8](MILESTONE8.md), and [testing evidence](TESTING.md).
+Release metadata is recorded in [VERSION](VERSION). See [v0.9.0 notes](releases/v0.9.0.md),
+[CHANGELOG](CHANGELOG.md), [Milestone 9](MILESTONE9.md), and [testing evidence](TESTING.md).
 Historical milestone documents preserve the evidence available at those checkpoints.
 A Git tag identifies source code; it does not apply migrations or deploy the app.
 

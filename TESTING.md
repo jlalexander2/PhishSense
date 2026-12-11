@@ -309,3 +309,19 @@ review schemas. Production 006/007 migrations were not run. The release retains
 failures/skips, 1,807 successful measured connections/closures, and the unresolved
 earlier refusal root cause. Final release checks run offline only; no new full
 DB regression or memory-profile measurement is claimed. See MILESTONE8.md.
+
+
+## v0.9.0 — consolidated Milestone 9 verification
+
+250 distinct cases have passing evidence across controlled current-build runs:
+173 offline and 77 database-dependent. Earlier large-run and controlled-batch
+connection refusals remain recorded, followed by passing isolated reruns; this
+is not a claim that every invocation succeeded. No assertions/safeguards weakened.
+Final continuation: 448 successful native connections, zero failures; independent
+cleanup verified all 79 regression schemas and the manual review schema, preserving
+three unrelated review namespaces. Root cause of intermittent refusal unresolved.
+Both Chrome ten-email workflows and ten inert attachment fixtures passed; axe
+reported zero violations with six manual contrast uncertainties. User reported
+successful testing of reviewed functionality without an item-level record;
+VoiceOver and other unspecified manual checks remain unverified. See MILESTONE9.md
+and MILESTONE9_PERFORMANCE.md. Production was not accessed or migrated.
